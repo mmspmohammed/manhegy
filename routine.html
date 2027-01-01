@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELORA Beauty | روتين العناية</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="topbar-slot"></div>
+<div id="notif-slot"></div>
+<div id="sidebar-slot"></div>
+
+<section class="page-hero">
+  <h2>روتين العناية بالخطوات</h2>
+  <p>اتبعي الترتيب التالي صباحاً ومساءً للحصول على أفضل نتيجة من منتجات ELORA.</p>
+</section>
+
+<section class="section">
+  <div class="grid" id="routine-grid"></div>
+</section>
+
+<div id="float-slot"></div>
+<div id="cart-slot"></div>
+<div id="footer-slot"></div>
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script src="app.js"></script>
+<script>
+(async function initRoutine() {
+  injectSharedLayout('routine');
+  await loadAppData();
+  const grid = document.getElementById('routine-grid');
+  const steps = [...APP.products].filter(p => p.step_number).sort((a,b) => a.step_number - b.step_number);
+  grid.innerHTML = steps.map(p => `
+    <div class="card" style="padding:18px;background:linear-gradient(180deg,#fff,#f6fbf7);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="width:36px;height:36px;border-radius:10px;background:var(--green-dark);color:var(--gold-light);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${p.step_number}</span>
+        <strong style="color:var(--green-dark);font-size:1.05rem;">${esc(p.name)}</strong>
+      </div>
+      <p style="font-size:.9rem;color:var(--muted);margin-bottom:10px;">${esc(p.usage_instructions || p.short_desc || '')}</p>
+      <div class="benefits-list">${(p.benefits || []).map(x => `<span class="benefit-pill">${esc(x)}</span>`).join('')}</div>
+    </div>
+  `).join('');
+  loadCart();
+})();
+</script>
+</body>
+</html>
