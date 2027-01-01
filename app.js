@@ -1,7 +1,7 @@
 // ======================== الإعدادات ========================
 const CONFIG = {
-  SUPABASE_URL: 'https://YOUR-PROJECT.supabase.co',          // ⬅️ رابط مشروعك
-  SUPABASE_ANON_KEY: 'YOUR-ANON-KEY',                        // ⬅️ مفتاح anon
+  SUPABASE_URL: 'https://jrdgzgonalbxytfntset.supabase.co',          // ⬅️ رابط مشروعك
+  SUPABASE_ANON_KEY: 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb',                        // ⬅️ مفتاح anon
   WHATSAPP_PHONE: '963900000000',                            // ⬅️ واتساب بصيغة دولية بدون +
   FACEBOOK_URL: 'https://www.facebook.com/ELORABeauty',      // ⬅️ رابط صفحة فيسبوك
   INSTAGRAM_URL: 'https://instagram.com/ELORABEAUTY260',     // ⬅️ إنستغرام
