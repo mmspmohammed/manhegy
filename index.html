@@ -3,1082 +3,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ELORA Beauty | العناية الطبيعية بالبشرة والشعر</title>
+<title>ELORA Beauty | الرئيسية</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-  :root {
-    --green-dark: #0f3d16;
-    --green: #237a2f;
-    --green-soft: #eaf5ec;
-    --gold: #c9a227;
-    --gold-light: #f7e7a6;
-    --cream: #fbfaf5;
-    --white: #ffffff;
-    --text: #223026;
-    --muted: #5f7063;
-    --border: #e2eee4;
-    --danger: #c0392b;
-    --shadow: 0 8px 24px rgba(15, 61, 22, 0.10);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--cream); color: var(--text); line-height: 1.7; overflow-x: hidden; }
-
-  /* شريط تنبيه المفاتيح */
-  .config-banner {
-    background: #c0392b; color: #fff; padding: 12px 16px;
-    text-align: center; font-weight: 700; font-size: .9rem;
-    position: sticky; top: 0; z-index: 200;
-  }
-  .config-banner code { background: rgba(0,0,0,.25); padding: 2px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
-
-  /* ================= TOPBAR ================= */
-  .topbar {
-    position: sticky; top: 0; z-index: 60;
-    background: linear-gradient(135deg, var(--green-dark), var(--green));
-    color: #fff; padding: 12px 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 3px solid var(--gold);
-    box-shadow: 0 4px 16px rgba(0,0,0,.15);
-  }
-  .topbar-right { display: flex; align-items: center; gap: 12px; }
-  .icon-btn {
-    position: relative;
-    width: 42px; height: 42px; border-radius: 12px;
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.22);
-    color: #fff; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: background .2s, transform .15s;
-  }
-  .icon-btn:hover { background: rgba(255,255,255,.22); }
-  .icon-btn:active { transform: scale(.95); }
-  .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
-
-  .brand-wrap { text-align: center; flex: 1; }
-  .brand-wrap h1 { font-size: 1.35rem; letter-spacing: 2px; line-height: 1.1; color: #fff; }
-  .brand-wrap span { color: var(--gold-light); font-size: .72rem; display: block; letter-spacing: 1px; }
-
-  .notif-dot {
-    position: absolute; top: 7px; left: 8px;
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #ff4d4f; border: 2px solid var(--green-dark);
-    animation: dotBlink 1.8s infinite;
-  }
-  @keyframes dotBlink {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.25); opacity: .7; }
-  }
-
-  .cart-badge {
-    position: absolute; top: -5px; left: -5px;
-    background: var(--gold); color: #1b2a1e;
-    font-size: .72rem; font-weight: 800;
-    min-width: 20px; height: 20px; border-radius: 999px;
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 0 5px; border: 2px solid var(--green-dark);
-  }
-
-  /* ================= NOTIFICATIONS DROPDOWN ================= */
-  .notif-panel {
-    position: fixed; top: 68px; left: 12px; right: 12px; max-width: 380px;
-    margin-inline-start: auto;
-    background: #fff; color: var(--text);
-    border-radius: 16px; border: 1px solid var(--border);
-    box-shadow: 0 16px 40px rgba(0,0,0,.18);
-    z-index: 80; overflow: hidden;
-    transform-origin: top left;
-    transform: scale(.95) translateY(-8px); opacity: 0; pointer-events: none;
-    transition: all .2s ease;
-  }
-  .notif-panel.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: auto; }
-  .notif-head {
-    background: var(--green-soft); padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid var(--border);
-    color: var(--green-dark); font-weight: 800; font-size: .95rem;
-  }
-  .notif-item {
-    padding: 12px 16px; border-bottom: 1px solid var(--border);
-    display: flex; gap: 10px; align-items: flex-start; font-size: .9rem;
-  }
-  .notif-item:last-child { border-bottom: none; }
-  .notif-icon {
-    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
-    background: var(--gold-light); color: #6b5200;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-weight: 800;
-  }
-  .notif-item strong { color: var(--green-dark); display: block; }
-
-  /* ================= SIDEBAR ================= */
-  .sidebar-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.45);
-    z-index: 90; opacity: 0; pointer-events: none; transition: opacity .25s;
-  }
-  .sidebar-overlay.open { opacity: 1; pointer-events: auto; }
-
-  .sidebar {
-    position: fixed; top: 0; bottom: 0; right: 0;
-    width: 285px; max-width: 85vw;
-    background: #fff; z-index: 100;
-    box-shadow: -8px 0 30px rgba(0,0,0,.18);
-    transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
-    display: flex; flex-direction: column;
-  }
-  .sidebar.open { transform: translateX(0); }
-  .sidebar-head {
-    background: linear-gradient(135deg, var(--green-dark), var(--green));
-    color: #fff; padding: 20px 18px;
-    border-bottom: 3px solid var(--gold);
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .sidebar-head h2 { font-size: 1.3rem; letter-spacing: 1.5px; }
-  .sidebar-head p { font-size: .78rem; color: var(--gold-light); }
-  .sidebar-close {
-    background: rgba(255,255,255,.15); border: none; color: #fff;
-    width: 36px; height: 36px; border-radius: 10px; font-size: 1.2rem; cursor: pointer;
-  }
-  .sidebar-nav { padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
-  .sidebar-link {
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px 14px; border-radius: 12px;
-    color: var(--text); text-decoration: none; font-weight: 600;
-    transition: background .2s, color .2s;
-    cursor: pointer; border: none; background: transparent; width: 100%; text-align: right;
-    font-size: .98rem;
-  }
-  .sidebar-link:hover { background: var(--green-soft); color: var(--green-dark); }
-  .sidebar-link .s-icon {
-    width: 32px; height: 32px; border-radius: 9px;
-    background: var(--green-soft); color: var(--green-dark);
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 1rem; flex-shrink: 0;
-  }
-  .sidebar-footer {
-    padding: 14px; border-top: 1px solid var(--border);
-    font-size: .82rem; color: var(--muted); text-align: center;
-    background: #fcfdfc;
-  }
-  .sidebar-footer a { color: var(--green); font-weight: 700; text-decoration: none; }
-
-  /* ================= HERO ================= */
-  .hero {
-    background:
-      radial-gradient(circle at 15% 20%, rgba(201,162,39,.18), transparent 40%),
-      linear-gradient(135deg, #f2f9f3, #fffdf5);
-    padding: 34px 18px 26px;
-    border-bottom: 1px solid var(--border);
-  }
-  .hero-inner { max-width: 1080px; margin: auto; display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items: center; }
-  .hero-badge {
-    display: inline-block; background: var(--green-soft); color: var(--green-dark);
-    border: 1px solid #c9e3cd; padding: 4px 12px; border-radius: 999px;
-    font-size: .8rem; font-weight: 700; margin-bottom: 10px;
-  }
-  .hero h2 { font-size: 1.85rem; color: var(--green-dark); line-height: 1.3; margin-bottom: 10px; }
-  .hero h2 span { color: var(--gold); }
-  .hero p { color: var(--muted); margin-bottom: 18px; font-size: .98rem; }
-  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-  .btn {
-    border: none; border-radius: 12px; padding: 11px 20px;
-    font-weight: 700; font-size: .95rem; cursor: pointer;
-    transition: transform .15s, background .2s, box-shadow .2s;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    text-decoration: none;
-  }
-  .btn:active { transform: scale(.97); }
-  .btn-green { background: var(--green); color: #fff; box-shadow: 0 6px 16px rgba(35,122,47,.28); }
-  .btn-green:hover { background: var(--green-dark); }
-  .btn-gold { background: var(--gold); color: #fff; box-shadow: 0 6px 16px rgba(201,162,39,.3); }
-  .btn-gold:hover { background: #b08c1e; }
-  .btn-outline { background: #fff; color: var(--green-dark); border: 1.5px solid var(--green); }
-  .btn-outline:hover { background: var(--green-soft); }
-
-  .hero-card {
-    background: #fff; border: 1.5px solid var(--gold);
-    border-radius: 18px; padding: 18px; box-shadow: var(--shadow);
-    text-align: center; position: relative; overflow: hidden;
-  }
-  .hero-card::before {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(201,162,39,.08), transparent);
-    pointer-events: none;
-  }
-  .hero-card img {
-    width: 100%; max-height: 190px; object-fit: contain; border-radius: 12px;
-    margin-bottom: 8px; background: #fff;
-  }
-  .hero-card .save-tag {
-    display: inline-block; background: var(--green-dark); color: var(--gold-light);
-    padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700;
-  }
-
-  /* ================= SECTIONS ================= */
-  .section { max-width: 1080px; margin: 0 auto; padding: 32px 16px; }
-  .section-head {
-    display: flex; justify-content: space-between; align-items: flex-end;
-    margin-bottom: 20px; gap: 10px; flex-wrap: wrap;
-  }
-  .section-head h3 { color: var(--green-dark); font-size: 1.4rem; position: relative; padding-bottom: 8px; }
-  .section-head h3::after {
-    content: ""; position: absolute; bottom: 0; right: 0;
-    width: 54px; height: 3px; background: var(--gold); border-radius: 999px;
-  }
-  .section-head small { color: var(--muted); font-size: .88rem; }
-
-  /* ================= BUNDLE HERO CARD ================= */
-  .bundle-highlight {
-    background: linear-gradient(135deg, #164a1e, #237a2f);
-    color: #fff; border-radius: 20px; padding: 24px;
-    display: grid; grid-template-columns: 260px 1fr; gap: 22px;
-    align-items: center; box-shadow: 0 14px 34px rgba(15,61,22,.25);
-    border: 2px solid var(--gold); position: relative; overflow: hidden;
-  }
-  .bundle-highlight::after {
-    content: ""; position: absolute; width: 240px; height: 240px;
-    background: radial-gradient(circle, rgba(255,255,255,.14), transparent 70%);
-    top: -80px; left: -60px; pointer-events: none;
-  }
-  .bundle-img {
-    background: #fff; border-radius: 16px; padding: 10px;
-    height: 230px; display: flex; align-items: center; justify-content: center;
-  }
-  .bundle-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
-  .bundle-tag {
-    display: inline-block; background: var(--gold); color: #fff;
-    padding: 3px 12px; border-radius: 999px; font-size: .8rem; font-weight: 800;
-    margin-bottom: 8px;
-  }
-  .bundle-highlight h4 { font-size: 1.45rem; margin-bottom: 8px; color: #fff; }
-  .bundle-highlight p { color: #dcefdc; font-size: .94rem; margin-bottom: 14px; }
-  .bundle-contents {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
-  }
-  .bundle-chip {
-    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
-    padding: 4px 10px; border-radius: 999px; font-size: .8rem;
-  }
-  .bundle-price-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .bundle-price { font-size: 1.65rem; font-weight: 900; color: var(--gold-light); }
-  .bundle-old { text-decoration: line-through; color: #b7d2bb; font-size: 1rem; }
-
-  /* ================= GRID ================= */
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
-  .card {
-    background: #fff; border-radius: 18px; border: 1px solid var(--border);
-    overflow: hidden; display: flex; flex-direction: column;
-    box-shadow: 0 4px 14px rgba(0,0,0,.04);
-    transition: transform .2s, box-shadow .2s;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-  .card-img-wrap {
-    height: 210px; background: linear-gradient(180deg,#f4faf5,#fff);
-    display: flex; align-items: center; justify-content: center; padding: 10px;
-    border-bottom: 1px solid var(--border); position: relative;
-  }
-  .card-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .step-badge {
-    position: absolute; top: 10px; right: 10px;
-    background: var(--green-dark); color: var(--gold-light);
-    font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
-  }
-  .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
-  .card-body h4 { color: var(--green-dark); font-size: 1.08rem; margin-bottom: 6px; }
-  .card-desc { font-size: .88rem; color: var(--muted); margin-bottom: 10px; flex: 1; }
-  .benefits-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .benefit-pill {
-    background: var(--green-soft); color: var(--green-dark);
-    font-size: .74rem; padding: 2px 8px; border-radius: 999px; font-weight: 600;
-  }
-  .price-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
-  .price { font-weight: 900; color: var(--green); font-size: 1.18rem; }
-  .price small { font-size: .78rem; font-weight: 600; color: var(--muted); }
-
-  /* ================= ROUTINE STEP USAGE ================= */
-  .usage-accordion { margin-top: 6px; }
-  .usage-accordion summary {
-    cursor: pointer; font-size: .82rem; color: var(--green); font-weight: 700;
-    list-style: none; display: inline-flex; align-items: center; gap: 4px;
-  }
-  .usage-accordion summary::-webkit-details-marker { display: none; }
-  .usage-accordion p {
-    font-size: .82rem; color: var(--muted); margin-top: 6px;
-    background: #f8fbf8; padding: 8px 10px; border-radius: 8px;
-    border-inline-start: 3px solid var(--gold);
-  }
-
-  /* ================= FLOATING FACEBOOK (PULSING) ================= */
-  .fb-float {
-    position: fixed; bottom: 84px; left: 18px; z-index: 70;
-    width: 56px; height: 56px; border-radius: 50%;
-    background: linear-gradient(135deg, #1877f2, #0d5bd1);
-    color: #fff; text-decoration: none;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 6px 20px rgba(24,119,242,.45);
-    animation: fbGlow 3.4s ease-in-out infinite;
-    transition: transform .2s;
-  }
-  .fb-float:hover { transform: scale(1.1); }
-  .fb-float svg { width: 28px; height: 28px; fill: #fff; }
-
-  @keyframes fbGlow {
-    0%, 100% {
-      box-shadow: 0 0 6px 0 rgba(24,119,242,.35), 0 4px 14px rgba(24,119,242,.35);
-      filter: brightness(.92);
-      transform: scale(1);
-    }
-    50% {
-      box-shadow: 0 0 26px 8px rgba(24,119,242,.85), 0 6px 24px rgba(24,119,242,.65);
-      filter: brightness(1.16);
-      transform: scale(1.07);
-    }
-  }
-
-  /* ================= CART DRAWER ================= */
-  .drawer-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.5);
-    z-index: 110; opacity: 0; pointer-events: none; transition: opacity .25s;
-  }
-  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
-  .cart-drawer {
-    position: fixed; top: 0; bottom: 0; left: 0;
-    width: 370px; max-width: 92vw; background: #fff; z-index: 120;
-    transform: translateX(-100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
-    display: flex; flex-direction: column; box-shadow: 8px 0 30px rgba(0,0,0,.2);
-  }
-  .cart-drawer.open { transform: translateX(0); }
-  .cart-head {
-    background: var(--green-dark); color: #fff; padding: 16px 18px;
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 3px solid var(--gold);
-  }
-  .cart-head h3 { font-size: 1.1rem; }
-  .cart-close {
-    background: rgba(255,255,255,.15); border: none; color: #fff;
-    width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: 1.1rem;
-  }
-  .cart-items { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .cart-empty { text-align: center; color: var(--muted); padding: 40px 10px; font-size: .95rem; }
-  .cart-item {
-    border: 1px solid var(--border); border-radius: 14px; padding: 10px;
-    display: flex; gap: 10px; align-items: center; background: #fcfdfc;
-  }
-  .cart-item img {
-    width: 56px; height: 56px; border-radius: 10px; object-fit: cover;
-    background: #eef6ef; flex-shrink: 0;
-  }
-  .cart-item-info { flex: 1; min-width: 0; }
-  .cart-item-info h5 { font-size: .92rem; color: var(--green-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cart-item-info small { color: var(--green); font-weight: 700; }
-  .qty-controls { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-  .qty-btn {
-    width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
-    background: #fff; cursor: pointer; font-weight: 800; color: var(--green-dark);
-  }
-  .qty-btn:hover { background: var(--green-soft); }
-  .remove-btn {
-    background: transparent; border: none; color: var(--danger); cursor: pointer;
-    font-size: .8rem; font-weight: 700; padding: 4px;
-  }
-  .cart-footer {
-    border-top: 1px solid var(--border); padding: 14px 16px;
-    background: #fafdf9; display: flex; flex-direction: column; gap: 10px;
-  }
-  .cart-total-row { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; color: var(--green-dark); }
-  .cart-total-row span:last-child { color: var(--green); }
-
-  /* ================= CHECKOUT MODAL ================= */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,.55);
-    z-index: 150; display: flex; align-items: center; justify-content: center;
-    padding: 16px; backdrop-filter: blur(2px);
-  }
-  .modal-box {
-    background: #fff; border-radius: 18px; padding: 22px;
-    width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,.3);
-  }
-  .modal-box h3 {
-    color: var(--green-dark); margin-bottom: 14px;
-    border-bottom: 2px solid var(--gold); padding-bottom: 8px;
-  }
-  .modal-box form { display: flex; flex-direction: column; gap: 11px; }
-  .modal-box label { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; font-weight: 600; color: #3b4b3f; }
-  .modal-box input, .modal-box textarea, .modal-box select {
-    padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-    font-size: .95rem; font-family: inherit;
-  }
-  .modal-box input:focus, .modal-box textarea:focus { outline: none; border-color: var(--green); }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
-  .btn-cancel { background: #eee; color: #444; }
-
-  /* ================= FOOTER ================= */
-  footer {
-    background: var(--green-dark); color: #d7ebd9;
-    padding: 28px 16px 90px; text-align: center; margin-top: 30px;
-    border-top: 3px solid var(--gold);
-  }
-  footer h4 { color: #fff; letter-spacing: 2px; font-size: 1.2rem; margin-bottom: 6px; }
-  footer p { font-size: .86rem; margin: 3px 0; }
-  footer a { color: var(--gold-light); text-decoration: none; font-weight: 700; }
-
-  /* ================= TOAST ================= */
-  .toast {
-    position: fixed; bottom: 22px; right: 50%; transform: translateX(50%) translateY(20px);
-    background: var(--green-dark); color: #fff; padding: 11px 20px;
-    border-radius: 999px; font-weight: 700; font-size: .9rem;
-    box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 200;
-    opacity: 0; pointer-events: none; transition: all .25s;
-    border: 1px solid var(--gold);
-  }
-  .toast.show { opacity: 1; transform: translateX(50%) translateY(0); }
-
-  /* ================= RESPONSIVE ================= */
-  @media (max-width: 780px) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .bundle-highlight { grid-template-columns: 1fr; text-align: center; }
-    .bundle-contents, .bundle-price-row { justify-content: center; }
-    .bundle-img { height: 190px; }
-    .hero h2 { font-size: 1.5rem; }
-  }
-  @media (max-width: 480px) {
-    .brand-wrap h1 { font-size: 1.12rem; }
-    .brand-wrap span { font-size: .65rem; }
-    .icon-btn { width: 38px; height: 38px; }
-    .fb-float { width: 50px; height: 50px; bottom: 76px; left: 14px; }
-    .fb-float svg { width: 24px; height: 24px; }
-  }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="topbar-slot"></div>
+<div id="notif-slot"></div>
+<div id="sidebar-slot"></div>
 
-<div id="config-banner-slot"></div>
-
-<!-- ================= TOPBAR ================= -->
-<header class="topbar">
-  <div class="topbar-right">
-    <button class="icon-btn" id="menu-btn" aria-label="القائمة الجانبية">
-      <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
-    </button>
-    <button class="icon-btn" id="notif-btn" aria-label="الإشعارات">
-      <svg viewBox="0 0 24 24"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
-      <span class="notif-dot" id="notif-dot"></span>
-    </button>
-  </div>
-
-  <div class="brand-wrap">
-    <h1>ELORA</h1>
-    <span>Skin &amp; Hair Care • Natural Beauty</span>
-  </div>
-
-  <div>
-    <button class="icon-btn" id="cart-btn" aria-label="سلة المشتريات">
-      <svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.2 14h9.5c.8 0 1.5-.5 1.7-1.2l1.9-6.8H5.2L4.1 3H1v2h1.8l2.2 8.4c-.4.5-.6 1.1-.6 1.8 0 1.4 1.1 2.5 2.5 2.5h11v-2H7.2c-.4 0-.7-.3-.7-.7 0-.1 0-.3.1-.4.1.2.3.4.6.4z"/></svg>
-      <span class="cart-badge" id="cart-count-badge">0</span>
-    </button>
-  </div>
-</header>
-
-<!-- ================= NOTIFICATIONS PANEL ================= -->
-<div class="notif-panel" id="notif-panel">
-  <div class="notif-head">
-    <span>🔔 الإشعارات والعروض</span>
-    <button style="background:none;border:none;color:var(--green-dark);cursor:pointer;font-size:1.1rem" onclick="closeNotif()">✕</button>
-  </div>
-  <div class="notif-item">
-    <div class="notif-icon">🎁</div>
-    <div>
-      <strong>عرض الباقة المتكاملة</strong>
-      <span>احصلي على 4 منتجات بسعر 1750 ل.س.ج بدلاً من 2000 (توفير 250 ل.س.ج).</span>
-    </div>
-  </div>
-  <div class="notif-item">
-    <div class="notif-icon">✨</div>
-    <div>
-      <strong>مكافأة خاصة</strong>
-      <span>شاركي نتائجك بالستوري وأرسلي الصور لحسابنا لتربحي منتجاً مجانياً في طلبك القادم.</span>
-    </div>
-  </div>
-  <div class="notif-item">
-    <div class="notif-icon">💬</div>
-    <div>
-      <strong>تواصلي معنا</strong>
-      <span>إنستغرام: <strong dir="ltr" style="display:inline-block">@ELORABEAUTY260</strong> — فيسبوك: <strong>ELORA Beauty</strong></span>
-    </div>
-  </div>
-</div>
-
-<!-- ================= SIDEBAR ================= -->
-<div class="sidebar-overlay" id="sidebar-overlay"></div>
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-head">
-    <div>
-      <h2>ELORA</h2>
-      <p>القائمة الرئيسية</p>
-    </div>
-    <button class="sidebar-close" id="sidebar-close">✕</button>
-  </div>
-  <nav class="sidebar-nav">
-    <a class="sidebar-link" href="#home" onclick="closeSidebar()">
-      <span class="s-icon">🏠</span> الرئيسية
-    </a>
-    <a class="sidebar-link" href="#bundle" onclick="closeSidebar()">
-      <span class="s-icon">🎁</span> باقة العناية المتكاملة
-    </a>
-    <a class="sidebar-link" href="#products" onclick="closeSidebar()">
-      <span class="s-icon">🧴</span> المنتجات
-    </a>
-    <a class="sidebar-link" href="#routine" onclick="closeSidebar()">
-      <span class="s-icon">🌿</span> روتين العناية بالخطوات
-    </a>
-    <a class="sidebar-link" href="https://wa.me/963900000000" id="wa-sidebar-link" target="_blank" rel="noopener">
-      <span class="s-icon">💬</span> الطلب عبر واتساب
-    </a>
-    <a class="sidebar-link" href="https://instagram.com/ELORABEAUTY260" target="_blank" rel="noopener">
-      <span class="s-icon">📸</span> إنستغرام @ELORABEAUTY260
-    </a>
-    <a class="sidebar-link" href="/admin.html">
-      <span class="s-icon">🔐</span> لوحة تحكم الإدارة
-    </a>
-  </nav>
-  <div class="sidebar-footer">
-    Natural Beauty • Lasting Care<br>
-    <a href="/admin.html">ELORA Admin</a>
-  </div>
-</aside>
-
-<!-- ================= HERO ================= -->
-<section class="hero" id="home">
+<section class="page-hero hero" id="home">
   <div class="hero-inner">
     <div>
       <span class="hero-badge">🌿 ELORA Skin &amp; Hair Care</span>
-      <h2>جمال طبيعي يدوم... <span>روتين متكامل</span> لبشرة أكثر نقاءً وترطيباً وإشراقاً</h2>
-      <p>أربع خطوات أساسية صُممت بعناية: تنظيف عميق، ترطيب مكثف، تغذية طبيعية، وعناية بالشفاه — مناسبة لجميع أنواع البشرة.</p>
+      <h2>جمال طبيعي يدوم... <span>عناية متكاملة</span> لبشرة أكثر نقاءً وترطيباً وإشراقاً</h2>
+      <p>منتجات طبيعية مختارة بعناية، وعروض مستمرة على كل طلب، مع خصم خاص عند مشاركة نتائجك.</p>
       <div class="hero-actions">
-        <button class="btn btn-gold" onclick="document.getElementById('bundle').scrollIntoView()">🎁 عرض الباقة المتكاملة</button>
-        <button class="btn btn-outline" onclick="document.getElementById('products').scrollIntoView()">تصفحي المنتجات</button>
+        <a class="btn btn-gold" href="offers.html">🎁 العروض المستمرة</a>
+        <a class="btn btn-outline" href="products.html">🧴 تصفحي المنتجات</a>
+        <a class="btn btn-wa" href="https://wa.me/963900000000" target="_blank" rel="noopener" id="hero-wa-btn">💬 اطلبي عبر واتساب</a>
       </div>
     </div>
-    <div class="hero-card" id="hero-bundle-card">
-      <span class="save-tag">توفير 250 ل.س.ج</span>
-      <img id="hero-bundle-img" src="" alt="باقة العناية ELORA" style="display:none">
-      <h4 style="color:var(--green-dark);margin-top:6px;">باقة العناية بالبشرة المتكاملة</h4>
-      <p style="font-size:.85rem;color:var(--muted);margin:6px 0;">4 منتجات في روتين واحد</p>
-      <div style="font-weight:900;color:var(--green);font-size:1.3rem;">1750 <small style="font-size:.85rem;font-weight:600;">ل.س.ج</small></div>
+    <div class="card" style="padding:14px;text-align:center;">
+      <div class="card-img-wrap" style="height:220px;border:none;background:transparent;">
+        <img src="bundle.jpg" alt="باقة ELORA المتكاملة" onerror="imgFallback(this)">
+      </div>
+      <strong style="color:var(--green-dark);">باقة العناية المتكاملة</strong>
+      <div style="color:var(--green);font-weight:900;font-size:1.25rem;">1750 ل.س.ج <small style="text-decoration:line-through;color:#999;font-weight:400;font-size:.85rem;">2000</small></div>
     </div>
+  </div>
+
+  <div class="section" style="padding-bottom:0;">
+    <div class="gallery-strip" id="home-gallery"></div>
   </div>
 </section>
 
-<!-- ================= BUNDLE HIGHLIGHT ================= -->
-<section class="section" id="bundle">
+<section class="section">
   <div class="section-head">
-    <div>
-      <h3>عرض الباقة المميز</h3>
-      <small>روتين متكامل بأفضل سعر + مكافأة خاصة</small>
-    </div>
+    <div><h3>عروضنا المستمرة</h3><small>مزايا دائمة مع كل طلب من ELORA</small></div>
+    <a class="btn btn-outline" style="padding:8px 14px;font-size:.85rem" href="offers.html">كل العروض</a>
   </div>
-  <div id="bundle-container">
-    <div style="text-align:center;padding:30px;color:var(--muted);">جارٍ تحميل الباقة...</div>
+  <div class="grid">
+    <div class="offer-card">
+      <span class="o-tag">🎁 باقة التوفير</span>
+      <h4>باقة العناية المتكاملة (4 منتجات)</h4>
+      <p>غسول + سيروم + زبدة شيا وكافيار + مرطب شفاه.</p>
+      <div class="o-highlight">1750 ل.س.ج</div>
+      <p style="font-size:.85rem;">بدلاً من 2000 ل.س.ج — توفير 250 ل.س.ج.</p>
+      <a class="btn btn-green" href="products.html">اطلبي الباقة</a>
+    </div>
+    <div class="offer-card">
+      <span class="o-tag">📸 مكافأة الستوري</span>
+      <h4>خصم 15% على طلبك القادم</h4>
+      <p>وثّقي نتائج استخدامك، شاركيها في الستوري، وأرسلي الصور لحسابنا لتحصلي على كود خصم 15%.</p>
+      <div class="o-highlight">خصم 15%</div>
+      <a class="btn btn-gold" href="offers.html">التفاصيل</a>
+    </div>
+    <div class="offer-card">
+      <span class="o-tag">✨ على كل طلب</span>
+      <h4>عرض مستمر مع كل طلب</h4>
+      <p>تغليف هدية فاخر + استشارة عناية مجانية تناسب نوع بشرتك مع كل طلب.</p>
+      <div class="o-highlight">هدية + استشارة</div>
+      <a class="btn btn-wa" href="https://wa.me/963900000000" target="_blank" rel="noopener" id="offer-wa-btn">اطلبي الآن</a>
+    </div>
   </div>
 </section>
 
-<!-- ================= PRODUCTS ================= -->
-<section class="section" id="products">
-  <div class="section-head">
-    <div>
-      <h3>منتجات ELORA</h3>
-      <small>مكونات طبيعية لنتائج تدوم</small>
-    </div>
-  </div>
-  <div class="grid" id="products-grid">
-    <div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);">جارٍ تحميل المنتجات...</div>
+<section class="section" style="padding-top:0;">
+  <div class="section-head"><div><h3>لماذا ELORA؟</h3><small>طبيعة تدوم مع بشرتك</small></div></div>
+  <div class="features-grid">
+    <div class="feature-box"><div class="f-icon">🌿</div><strong>مكونات طبيعية</strong><small>خلاصات نباتية لطيفة على البشرة</small></div>
+    <div class="feature-box"><div class="f-icon">💧</div><strong>ترطيب مكثف</strong><small>نعومة تدوم طوال اليوم</small></div>
+    <div class="feature-box"><div class="f-icon">🧼</div><strong>تنظيف عميق</strong><small>يساعد على منع الحبوب والرؤوس السوداء</small></div>
+    <div class="feature-box"><div class="f-icon">🤍</div><strong>لكل أنواع البشرة</strong><small>مناسب للبشرة الجافة والمختلطة والحساسة</small></div>
   </div>
 </section>
 
-<!-- ================= ROUTINE STEPS ================= -->
-<section class="section" id="routine">
-  <div class="section-head">
-    <div>
-      <h3>روتين الاستخدام بالخطوات</h3>
-      <small>اتبعي الترتيب للحصول على أفضل نتيجة</small>
-    </div>
-  </div>
-  <div class="grid" id="routine-grid"></div>
-</section>
-
-<!-- ================= FLOATING FACEBOOK BUTTON ================= -->
-<a class="fb-float" id="fb-float-btn" href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="فيسبوك ELORA Beauty" title="تابعينا على فيسبوك">
-  <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
-</a>
-
-<!-- ================= CART DRAWER ================= -->
-<div class="drawer-overlay" id="drawer-overlay"></div>
-<aside class="cart-drawer" id="cart-drawer">
-  <div class="cart-head">
-    <h3>🛒 سلة المشتريات</h3>
-    <button class="cart-close" id="cart-close">✕</button>
-  </div>
-  <div class="cart-items" id="cart-items"></div>
-  <div class="cart-footer">
-    <div class="cart-total-row">
-      <span>الإجمالي</span>
-      <span id="cart-total">0 ل.س.ج</span>
-    </div>
-    <button class="btn btn-green" id="checkout-btn" onclick="openCheckout()">إتمام الطلب</button>
-  </div>
-</aside>
-
-<!-- ================= FOOTER ================= -->
-<footer>
-  <h4>ELORA Beauty</h4>
-  <p>Natural Beauty • Lasting Care</p>
-  <p>إنستغرام: <a href="https://instagram.com/ELORABEAUTY260" target="_blank" dir="ltr" style="display:inline-block">@ELORABEAUTY260</a></p>
-  <p>فيسبوك: <a href="https://www.facebook.com/" target="_blank" id="fb-footer-link">ELORA Beauty</a></p>
-  <p style="margin-top:8px;font-size:.78rem;color:#9ec3a2;">© <span id="footer-year"></span> ELORA Beauty — جميع الحقوق محفوظة</p>
-</footer>
-
+<div id="float-slot"></div>
+<div id="cart-slot"></div>
+<div id="footer-slot"></div>
 <div class="toast" id="toast"></div>
 <div id="modal-root"></div>
 
+<script src="app.js"></script>
 <script>
-// ======================== CONFIG (استبدل القيم التالية) ========================
-const SUPABASE_URL = 'https://jrdgzgonalbxytfntset.supabase.co';    // ⬅️ ضع رابط مشروعك
-const SUPABASE_ANON_KEY = 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb';                  // ⬅️ ضع مفتاح anon
-const WHATSAPP_PHONE = '963900000000';                      // ⬅️ رقم الواتساب بصيغة دولية
-const FACEBOOK_URL = 'https://www.facebook.com/ELORABeauty';// ⬅️ رابط صفحة فيسبوك
+(async function initHome() {
+  injectSharedLayout('home');
+  document.getElementById('hero-wa-btn').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}`;
+  document.getElementById('offer-wa-btn').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}`;
+  await loadAppData();
 
-// ======================== CONFIG CHECK ========================
-const CONFIG_OK = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
-if (!CONFIG_OK) {
-  document.getElementById('config-banner-slot').innerHTML = `
-    <div class="config-banner">
-      ⚠️ لم يتم وضع مفاتيح Supabase بعد في <code>index.html</code> — استبدلي
-      <code>SUPABASE_URL</code> و <code>SUPABASE_ANON_KEY</code> بالقيم الحقيقية من مشروعك ثم اعملي Commit.
-    </div>`;
-}
+  // معرض الصور (الباقة + المنتجات)
+  const gallery = document.getElementById('home-gallery');
+  const items = [];
+  APP.bundles.slice(0, 1).forEach(b => items.push({
+    name: b.name, price: b.price, img: b.image_url || 'bundle.jpg', link: 'offers.html'
+  }));
+  APP.products.slice(0, 3).forEach(p => items.push({
+    name: p.name, price: p.price, img: p.image_url || '', link: 'products.html'
+  }));
 
-const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// ======================== STATE ========================
-const state = { products: [], bundles: [], cart: [] };
-const CART_KEY = 'elora_cart_v1';
-
-// ======================== UTILS ========================
-function esc(s) {
-  if (s == null) return '';
-  return String(s).replace(/[&<>"']/g, m => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[m]));
-}
-function fmtPrice(n) {
-  return Number(n || 0).toLocaleString('ar-SY') + ' ل.س.ج';
-}
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
-}
-
-// ======================== SIDEBAR ========================
-const sidebar = document.getElementById('sidebar');
-const sidebarOverlay = document.getElementById('sidebar-overlay');
-function openSidebar() {
-  sidebar.classList.add('open');
-  sidebarOverlay.classList.add('open');
-}
-function closeSidebar() {
-  sidebar.classList.remove('open');
-  sidebarOverlay.classList.remove('open');
-}
-document.getElementById('menu-btn').addEventListener('click', openSidebar);
-document.getElementById('sidebar-close').addEventListener('click', closeSidebar);
-sidebarOverlay.addEventListener('click', closeSidebar);
-
-// ======================== NOTIFICATIONS ========================
-const notifPanel = document.getElementById('notif-panel');
-const notifDot = document.getElementById('notif-dot');
-function closeNotif() { notifPanel.classList.remove('open'); }
-document.getElementById('notif-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  notifPanel.classList.toggle('open');
-  if (notifPanel.classList.contains('open')) notifDot.style.display = 'none';
-});
-document.addEventListener('click', (e) => {
-  if (!notifPanel.contains(e.target) && !e.target.closest('#notif-btn')) closeNotif();
-});
-
-// ======================== LINKS CONFIG ========================
-document.getElementById('fb-float-btn').href = FACEBOOK_URL;
-document.getElementById('fb-footer-link').href = FACEBOOK_URL;
-document.getElementById('wa-sidebar-link').href = `https://wa.me/${WHATSAPP_PHONE}`;
-document.getElementById('footer-year').textContent = new Date().getFullYear();
-
-// ======================== LOAD FROM SUPABASE ========================
-async function loadStoreData() {
-  if (!CONFIG_OK) {
-    document.getElementById('products-grid').innerHTML =
-      '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--danger);">⚠️ يجب إضافة مفاتيح Supabase أولاً في أعلى الكود.</div>';
-    document.getElementById('bundle-container').innerHTML =
-      '<div style="text-align:center;padding:24px;color:var(--danger);">⚠️ يجب إضافة مفاتيح Supabase أولاً.</div>';
-    return;
-  }
-
-  const [prodRes, bundleRes] = await Promise.all([
-    sb.from('products').select('*').eq('is_active', true)
-      .order('step_number', { ascending: true, nullsFirst: false }),
-    sb.from('bundles')
-      .select('*, bundle_items(quantity, products(id, name, price, image_url))')
-      .eq('is_active', true)
-  ]);
-
-  if (prodRes.error) console.error('خطأ المنتجات:', prodRes.error);
-  if (bundleRes.error) console.error('خطأ الباقات:', bundleRes.error);
-
-  state.products = prodRes.data || [];
-  state.bundles = bundleRes.data || [];
-
-  renderBundle();
-  renderProducts();
-  renderRoutine();
-}
-
-// ======================== RENDER BUNDLE ========================
-function renderBundle() {
-  const container = document.getElementById('bundle-container');
-  const heroImg = document.getElementById('hero-bundle-img');
-
-  if (state.bundles.length === 0) {
-    container.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);">لا توجد باقات نشطة حالياً.</div>';
-    return;
-  }
-
-  const b = state.bundles[0];
-  if (b.image_url && heroImg) {
-    heroImg.src = b.image_url;
-    heroImg.style.display = 'block';
-  }
-
-  const items = (b.bundle_items || []).filter(x => x.products);
-  const chips = items.map(x =>
-    `<span class="bundle-chip">${esc(x.products.name)} ×${x.quantity}</span>`
-  ).join('');
-
-  const oldHtml = b.old_price
-    ? `<span class="bundle-old">${fmtPrice(b.old_price)}</span>`
-    : '';
-
-  container.innerHTML = `
-    <div class="bundle-highlight">
-      <div class="bundle-img">
-        ${b.image_url ? `<img src="${esc(b.image_url)}" alt="${esc(b.name)}">` : '<span>🎁</span>'}
+  gallery.innerHTML = items.map(it => `
+    <a class="gallery-item" href="${it.link}">
+      <div class="g-img">
+        ${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" onerror="imgFallback(this)">` : '<span style="font-size:2rem;">🌿</span>'}
       </div>
-      <div>
-        <span class="bundle-tag">${b.old_price ? 'توفير ' + fmtPrice(b.old_price - b.price) : 'عرض خاص'}</span>
-        <h4>${esc(b.name)}</h4>
-        <p>${esc(b.description || b.short_desc || '')}</p>
-        <div class="bundle-contents">${chips}</div>
-        <div class="bundle-price-row">
-          <span class="bundle-price">${fmtPrice(b.price)}</span>
-          ${oldHtml}
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:inherit;">
-          <button class="btn btn-gold" onclick="addBundleToCart('${b.id}')">➕ أضيفي الباقة للسلة</button>
-          <button class="btn btn-outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" onclick="openSidebar()">📂 القائمة</button>
-        </div>
+      <div class="g-body">
+        <strong>${esc(it.name)}</strong>
+        <small>${fmtPrice(it.price)}</small>
       </div>
-    </div>
-  `;
-}
-
-// ======================== RENDER PRODUCTS ========================
-function renderProducts() {
-  const grid = document.getElementById('products-grid');
-  if (state.products.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);">لا توجد منتجات نشطة حالياً.</div>';
-    return;
-  }
-  grid.innerHTML = state.products.map(p => {
-    const benefits = (p.benefits || []).slice(0, 3).map(b =>
-      `<span class="benefit-pill">${esc(b)}</span>`
-    ).join('');
-
-    return `
-      <article class="card">
-        <div class="card-img-wrap">
-          ${p.step_number ? `<span class="step-badge">الخطوة ${p.step_number}</span>` : ''}
-          ${p.image_url
-            ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`
-            : `<span style="font-size:2.4rem">🧴</span>`}
-        </div>
-        <div class="card-body">
-          <h4>${esc(p.name)}</h4>
-          <p class="card-desc">${esc(p.short_desc || p.description || '')}</p>
-          <div class="benefits-list">${benefits}</div>
-          ${p.usage_instructions ? `
-            <details class="usage-accordion">
-              <summary>طريقة الاستخدام ▾</summary>
-              <p>${esc(p.usage_instructions)}</p>
-            </details>
-          ` : ''}
-          <div class="price-line" style="margin-top:12px;">
-            <span class="price">${fmtPrice(p.price)}</span>
-            <button class="btn btn-green" style="padding:8px 14px;font-size:.86rem" onclick="addProductToCart('${p.id}')">إضافة للسلة</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
-}
-
-// ======================== RENDER ROUTINE ========================
-function renderRoutine() {
-  const grid = document.getElementById('routine-grid');
-  const withSteps = [...state.products]
-    .filter(p => p.step_number)
-    .sort((a, b) => a.step_number - b.step_number);
-
-  if (withSteps.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);">سيتم عرض خطوات الروتين عند توفرها.</div>';
-    return;
-  }
-
-  grid.innerHTML = withSteps.map(p => `
-    <div class="card" style="padding:16px;background:linear-gradient(180deg,#fff,#f6fbf7);">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <span style="width:34px;height:34px;border-radius:10px;background:var(--green-dark);color:var(--gold-light);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${p.step_number}</span>
-        <strong style="color:var(--green-dark);">${esc(p.name)}</strong>
-      </div>
-      <p style="font-size:.86rem;color:var(--muted);">${esc(p.usage_instructions || p.short_desc || '')}</p>
-    </div>
+    </a>
   `).join('');
-}
 
-// ======================== CART LOGIC ========================
-function loadCart() {
-  try {
-    const raw = localStorage.getItem(CART_KEY);
-    state.cart = raw ? JSON.parse(raw) : [];
-  } catch { state.cart = []; }
-  updateCartUI();
-}
-function saveCart() {
-  localStorage.setItem(CART_KEY, JSON.stringify(state.cart));
-  updateCartUI();
-}
-
-function addProductToCart(id) {
-  const p = state.products.find(x => x.id === id);
-  if (!p) return;
-  const key = `product:${p.id}`;
-  const existing = state.cart.find(c => c.key === key);
-  if (existing) existing.quantity += 1;
-  else {
-    state.cart.push({
-      key, type: 'product', id: p.id,
-      name: p.name, price: Number(p.price),
-      image_url: p.image_url || '', quantity: 1
-    });
-  }
-  saveCart();
-  showToast(`تمت إضافة "${p.name}" إلى السلة`);
-}
-
-function addBundleToCart(id) {
-  const b = state.bundles.find(x => x.id === id);
-  if (!b) return;
-  const key = `bundle:${b.id}`;
-  const existing = state.cart.find(c => c.key === key);
-  if (existing) existing.quantity += 1;
-  else {
-    state.cart.push({
-      key, type: 'bundle', id: b.id,
-      name: b.name, price: Number(b.price),
-      image_url: b.image_url || '', quantity: 1
-    });
-  }
-  saveCart();
-  showToast(`تمت إضافة "${b.name}" إلى السلة`);
-  openCart();
-}
-
-function changeQty(key, delta) {
-  const item = state.cart.find(c => c.key === key);
-  if (!item) return;
-  item.quantity += delta;
-  if (item.quantity <= 0) state.cart = state.cart.filter(c => c.key !== key);
-  saveCart();
-}
-
-function removeFromCart(key) {
-  state.cart = state.cart.filter(c => c.key !== key);
-  saveCart();
-}
-
-function cartTotal() {
-  return state.cart.reduce((s, c) => s + c.price * c.quantity, 0);
-}
-
-function updateCartUI() {
-  const count = state.cart.reduce((s, c) => s + c.quantity, 0);
-  document.getElementById('cart-count-badge').textContent = count;
-  document.getElementById('cart-total').textContent = fmtPrice(cartTotal());
-
-  const box = document.getElementById('cart-items');
-  if (state.cart.length === 0) {
-    box.innerHTML = '<div class="cart-empty">سلة المشتريات فارغة حالياً 🌿<br><small>أضيفي منتجاً أو الباقة للبدء</small></div>';
-    return;
-  }
-
-  box.innerHTML = state.cart.map(item => `
-    <div class="cart-item">
-      ${item.image_url
-        ? `<img src="${esc(item.image_url)}" alt="">`
-        : `<div style="width:56px;height:56px;border-radius:10px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">${item.type === 'bundle' ? '🎁' : '🧴'}</div>`}
-      <div class="cart-item-info">
-        <h5>${esc(item.name)}</h5>
-        <small>${fmtPrice(item.price)}</small>
-        <div class="qty-controls">
-          <button class="qty-btn" onclick="changeQty('${item.key}', -1)">−</button>
-          <span style="font-weight:700;font-size:.9rem;">${item.quantity}</span>
-          <button class="qty-btn" onclick="changeQty('${item.key}', 1)">+</button>
-          <button class="remove-btn" onclick="removeFromCart('${item.key}')" style="margin-inline-start:auto;">حذف</button>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-// ======================== CART DRAWER ========================
-const cartDrawer = document.getElementById('cart-drawer');
-const drawerOverlay = document.getElementById('drawer-overlay');
-function openCart() {
-  cartDrawer.classList.add('open');
-  drawerOverlay.classList.add('open');
-}
-function closeCart() {
-  cartDrawer.classList.remove('open');
-  drawerOverlay.classList.remove('open');
-}
-document.getElementById('cart-btn').addEventListener('click', openCart);
-document.getElementById('cart-close').addEventListener('click', closeCart);
-drawerOverlay.addEventListener('click', closeCart);
-
-// ======================== CHECKOUT ========================
-function openCheckout() {
-  if (state.cart.length === 0) {
-    showToast('السلة فارغة! أضيفي منتجاً أولاً');
-    return;
-  }
-  closeCart();
-  document.getElementById('modal-root').innerHTML = `
-    <div class="modal-backdrop" onclick="if(event.target.classList.contains('modal-backdrop')) closeCheckout()">
-      <div class="modal-box">
-        <h3>📝 إتمام الطلب</h3>
-        <form id="checkout-form" onsubmit="submitOrder(event)">
-          <label>الاسم الكامل *
-            <input id="c-name" required placeholder="مثال: سارة أحمد">
-          </label>
-          <label>رقم الهاتف *
-            <input id="c-phone" required type="tel" placeholder="09xxxxxxxx">
-          </label>
-          <label>المدينة
-            <input id="c-city" placeholder="دمشق / حلب / ...">
-          </label>
-          <label>العنوان التفصيلي
-            <textarea id="c-address" rows="2" placeholder="الحي، الشارع، أقرب علامة"></textarea>
-          </label>
-          <label>ملاحظات إضافية
-            <input id="c-notes" placeholder="اختياري">
-          </label>
-          <div style="background:var(--green-soft);padding:10px 12px;border-radius:10px;font-weight:700;color:var(--green-dark);display:flex;justify-content:space-between;">
-            <span>الإجمالي</span>
-            <span>${fmtPrice(cartTotal())}</span>
-          </div>
-          <div class="modal-actions">
-            <button type="button" class="btn btn-cancel" onclick="closeCheckout()">إلغاء</button>
-            <button type="submit" class="btn btn-green" id="submit-order-btn">تأكيد الطلب</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  `;
-}
-function closeCheckout() {
-  document.getElementById('modal-root').innerHTML = '';
-}
-
-async function submitOrder(e) {
-  e.preventDefault();
-  if (!CONFIG_OK) {
-    alert('مفاتيح Supabase غير مضبوطة في index.html');
-    return;
-  }
-  const btn = document.getElementById('submit-order-btn');
-  btn.disabled = true;
-  btn.textContent = 'جارٍ إرسال الطلب...';
-
-  const payloadItems = state.cart.map(item => item.type === 'bundle'
-    ? { type: 'bundle', bundle_id: item.id, quantity: item.quantity }
-    : { type: 'product', product_id: item.id, quantity: item.quantity }
-  );
-
-  const { data, error } = await sb.rpc('create_order', {
-    p_customer_name: document.getElementById('c-name').value.trim(),
-    p_phone: document.getElementById('c-phone').value.trim(),
-    p_city: document.getElementById('c-city').value.trim() || null,
-    p_address: document.getElementById('c-address').value.trim() || null,
-    p_notes: document.getElementById('c-notes').value.trim() || null,
-    p_payment_method: 'cash_on_delivery',
-    p_items: payloadItems
-  });
-
-  if (error) {
-    console.error(error);
-    alert('حدث خطأ أثناء حفظ الطلب: ' + error.message);
-    btn.disabled = false;
-    btn.textContent = 'تأكيد الطلب';
-    return;
-  }
-
-  const orderNumber = data.order_number;
-  const total = data.total;
-
-  let msg = `مرحباً ELORA Beauty 🌿\nتم تسجيل طلبي رقم: ${orderNumber}\n`;
-  state.cart.forEach(it => {
-    msg += `- ${it.name} × ${it.quantity} = ${it.price * it.quantity} ل.س.ج\n`;
-  });
-  msg += `الإجمالي: ${total} ل.س.ج`;
-
-  state.cart = [];
-  saveCart();
-  closeCheckout();
-
-  document.getElementById('modal-root').innerHTML = `
-    <div class="modal-backdrop">
-      <div class="modal-box" style="text-align:center;">
-        <div style="font-size:3rem;">🎉</div>
-        <h3 style="border:none;justify-content:center;">تم استلام طلبك بنجاح!</h3>
-        <p style="margin-bottom:8px;">رقم الطلب: <strong style="color:var(--green);">${esc(orderNumber)}</strong></p>
-        <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px;">سنتواصل معك قريباً لتأكيد التوصيل.</p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <a class="btn btn-green" target="_blank" rel="noopener"
-             href="https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}">
-            💬 إرسال نسخة عبر واتساب
-          </a>
-          <button class="btn btn-cancel" onclick="closeCheckout()">إغلاق</button>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-// ======================== BOOT ========================
-loadCart();
-loadStoreData();
+  loadCart();
+})();
 </script>
 </body>
 </html>
