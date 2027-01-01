@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELORA Beauty | المنتجات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="topbar-slot"></div>
+<div id="notif-slot"></div>
+<div id="sidebar-slot"></div>
+
+<section class="page-hero">
+  <h2>معرض المنتجات</h2>
+  <p>منتجات ELORA الطبيعية للعناية المتكاملة بالبشرة — اضغطي "إضافة للسلة" أو "اطلبي عبر واتساب".</p>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h3>الباقة المميزة</h3><small>توفير 250 ل.س.ج + خصم 15% للستوري</small></div></div>
+  <div id="bundle-container"><div style="text-align:center;padding:24px;color:var(--muted);">جارٍ التحميل...</div></div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="section-head"><div><h3>المنتجات الفردية</h3><small>4 خطوات لعناية متكاملة</small></div></div>
+  <div class="grid" id="products-grid"></div>
+</section>
+
+<div id="float-slot"></div>
+<div id="cart-slot"></div>
+<div id="footer-slot"></div>
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script src="app.js"></script>
+<script>
+(async function initProducts() {
+  injectSharedLayout('products');
+  await loadAppData();
+
+  const bContainer = document.getElementById('bundle-container');
+  const b = APP.bundles[0];
+  if (b) {
+    const chips = (b.bundle_items || []).filter(x => x.products).map(x =>
+      `<span class="bundle-chip">${esc(x.products.name)} ×${x.quantity}</span>`
+    ).join('');
+    bContainer.innerHTML = `
+      <div class="bundle-highlight">
+        <div class="bundle-img">
+          ${b.image_url ? `<img src="${esc(b.image_url)}" alt="${esc(b.name)}" onerror="imgFallback(this)">` : '<span>🎁</span>'}
+        </div>
+        <div>
+          <span class="bundle-tag">${b.old_price ? 'توفير ' + fmtPrice(b.old_price - b.price) : 'عرض خاص'}</span>
+          <h4>${esc(b.name)}</h4>
+          <p>${esc(b.description || '')}</p>
+          <div class="bundle-contents">${chips}</div>
+          <div class="bundle-price-row">
+            <span class="bundle-price">${fmtPrice(b.price)}</span>
+            ${b.old_price ? `<span class="bundle-old">${fmtPrice(b.old_price)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:inherit;">
+            <button class="btn btn-gold" onclick="addBundleToCart('${b.id}')">➕ أضيفي الباقة للسلة</button>
+            <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب: ' + b.name + ' بسعر ' + b.price + ' ل.س.ج')}">💬 اطلبي عبر واتساب</a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = APP.products.map(p => `
+    <article class="card">
+      <div class="card-img-wrap">
+        ${p.step_number ? `<span class="step-badge">الخطوة ${p.step_number}</span>` : ''}
+        ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="imgFallback(this)">` : '<span style="font-size:2.4rem">🌿</span>'}
+      </div>
+      <div class="card-body">
+        <h4>${esc(p.name)}</h4>
+        <p class="card-desc">${esc(p.short_desc || p.description || '')}</p>
+        <div class="benefits-list">${(p.benefits || []).slice(0, 3).map(x => `<span class="benefit-pill">${esc(x)}</span>`).join('')}</div>
+        <div class="price-line">
+          <span class="price">${fmtPrice(p.price)}</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-green" style="padding:8px 12px;font-size:.84rem" onclick="addProductToCart('${p.id}')">إضافة</button>
+            <a class="btn btn-wa" style="padding:8px 12px;font-size:.84rem" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب: ' + p.name + ' بسعر ' + p.price + ' ل.س.ج')}">واتساب</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  loadCart();
+})();
+</script>
+</body>
+</html>
