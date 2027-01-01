@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELORA Beauty | العروض المستمرة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="topbar-slot"></div>
+<div id="notif-slot"></div>
+<div id="sidebar-slot"></div>
+
+<section class="page-hero">
+  <h2>العروض المستمرة</h2>
+  <p>عروض دائمة صممناها لتبقى العناية بالبشرة ضمن روتينك دون عبء إضافي.</p>
+</section>
+
+<section class="section">
+  <div class="grid">
+    <div class="offer-card">
+      <span class="o-tag">🎁 باقة التوفير</span>
+      <h4>باقة العناية بالبشرة المتكاملة</h4>
+      <p>تشمل 4 منتجات كاملة: غسول الوجه الرغوي + سيروم الهيالورونيك أسيد + زبدة الشيا والكافيار + مرطب الشفاه.</p>
+      <div class="o-highlight">1750 ل.س.ج</div>
+      <p>بدلاً من <strong>2000 ل.س.ج</strong> — توفير مباشر <strong>250 ل.س.ج</strong>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <a class="btn btn-green" href="products.html">اذهبي للمنتجات</a>
+        <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/963900000000?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب باقة العناية المتكاملة بسعر 1750 ل.س.ج')}" id="offer-bundle-wa">اطلبي عبر واتساب</a>
+      </div>
+    </div>
+
+    <div class="offer-card">
+      <span class="o-tag">📸 مكافأة الستوري</span>
+      <h4>خصم 15% على طلبك القادم</h4>
+      <p>عند توثيق نتائج استخدامك للباقة أو المنتجات ومشاركتها في الستوري وإرسال الصور لحسابنا، تحصلين على <strong>خصم 15%</strong> على طلبك التالي.</p>
+      <div class="o-highlight">خصم 15%</div>
+      <p style="font-size:.86rem;">أرسلي صورة النتيجة عبر واتساب أو إنستغرام @ELORABEAUTY260 لاستلام كود الخصم.</p>
+      <a class="btn btn-wa" href="https://wa.me/963900000000" target="_blank" rel="noopener" id="offer-story-wa">إرسال النتيجة عبر واتساب</a>
+    </div>
+
+    <div class="offer-card">
+      <span class="o-tag">✨ عرض مستمر على كل طلب</span>
+      <h4>هدية وتغليف فاخر + استشارة عناية</h4>
+      <p>مع كل طلب من ELORA Beauty، استمتعي بتغليف هدية فاخر واستشارة مجانية لاختيار الروتين المناسب لنوع بشرتك.</p>
+      <div class="o-highlight">مع كل طلب</div>
+      <a class="btn btn-gold" href="contact.html">تواصلي معنا</a>
+    </div>
+  </div>
+</section>
+
+<div id="float-slot"></div>
+<div id="cart-slot"></div>
+<div id="footer-slot"></div>
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script src="app.js"></script>
+<script>
+(async function initOffers() {
+  injectSharedLayout('offers');
+  await loadAppData();
+  document.getElementById('offer-bundle-wa').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب باقة العناية المتكاملة بسعر 1750 ل.س.ج')}`;
+  document.getElementById('offer-story-wa').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد مشاركة نتيجة الاستخدام للحصول على خصم 15%')}`;
+  loadCart();
+})();
+</script>
+</body>
+</html>
