@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELORA Beauty | تواصل معنا</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="topbar-slot"></div>
+<div id="notif-slot"></div>
+<div id="sidebar-slot"></div>
+
+<section class="page-hero">
+  <h2>تواصل معنا</h2>
+  <p>نحن هنا للإجابة على استفساراتك ومساعدتك في اختيار الروتين المناسب لبشرتك.</p>
+</section>
+
+<section class="section">
+  <div class="grid">
+    <div class="offer-card" style="text-align:center;align-items:center;">
+      <div style="font-size:2.4rem;">💬</div>
+      <h4>واتساب</h4>
+      <p>للطلب السريع والاستفسار عن المنتجات والعروض.</p>
+      <a class="btn btn-wa" id="contact-wa" href="#" target="_blank" rel="noopener">فتح واتساب</a>
+    </div>
+    <div class="offer-card" style="text-align:center;align-items:center;">
+      <div style="font-size:2.4rem;">📸</div>
+      <h4>إنستغرام</h4>
+      <p dir="ltr">@ELORABEAUTY260</p>
+      <p>تابعينا لأحدث المنتجات والعروض والنتائج.</p>
+      <a class="btn btn-insta" id="contact-insta" href="#" target="_blank" rel="noopener">فتح إنستغرام</a>
+    </div>
+    <div class="offer-card" style="text-align:center;align-items:center;">
+      <div style="font-size:2.4rem;">👍</div>
+      <h4>فيسبوك</h4>
+      <p>ELORA Beauty — Natural Beauty • Lasting Care</p>
+      <a class="btn btn-fb" id="contact-fb" href="#" target="_blank" rel="noopener">فتح فيسبوك</a>
+    </div>
+  </div>
+</section>
+
+<div id="float-slot"></div>
+<div id="cart-slot"></div>
+<div id="footer-slot"></div>
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script src="app.js"></script>
+<script>
+(async function initContact() {
+  injectSharedLayout('contact');
+  document.getElementById('contact-wa').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}`;
+  document.getElementById('contact-insta').href = CONFIG.INSTAGRAM_URL;
+  document.getElementById('contact-fb').href = CONFIG.FACEBOOK_URL;
+  loadCart();
+})();
+</script>
+</body>
+</html>
