@@ -2,9 +2,9 @@
 const CONFIG = {
   SUPABASE_URL: 'https://jrdgzgonalbxytfntset.supabase.co',          // ⬅️ رابط مشروعك
   SUPABASE_ANON_KEY: 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb',                        // ⬅️ مفتاح anon
-  WHATSAPP_PHONE: '963900000000',                            // ⬅️ واتساب بصيغة دولية بدون +
-  FACEBOOK_URL: 'https://www.facebook.com/ELORABeauty',      // ⬅️ رابط صفحة فيسبوك
-  INSTAGRAM_URL: 'https://instagram.com/ELORABEAUTY260',     // ⬅️ إنستغرام
+  WHATSAPP_PHONE: '963996620345',                            // ⬅️ واتساب بصيغة دولية بدون +
+  FACEBOOK_URL: 'https://www.facebook.com/share/1KsAnu2C2J/',      // ⬅️ رابط صفحة فيسبوك
+  INSTAGRAM_URL: 'https://www.instagram.com/elorabeauty260',     // ⬅️ إنستغرام
   STORY_DISCOUNT: 15                                         // خصم الستوري %
 };
 
