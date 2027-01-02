@@ -13,12 +13,11 @@
 <div id="sidebar-slot"></div>
 
 <section class="page-hero">
-  <h2>روتين العناية بالخطوات</h2>
-  <p>اتبعي الترتيب التالي صباحاً ومساءً للحصول على أفضل نتيجة من منتجات ELORA.</p>
+  <h2>روتين كل باقة</h2>
+  <p>اختاري باقتك واتبعي خطواتها. طريقة استخدام كل منتج لحاله موجودة ضمن تفاصيله بصفحة المنتجات.</p>
 </section>
-
 <section class="section">
-  <div class="grid" id="routine-grid"></div>
+  <div id="routine-list" style="display:flex;flex-direction:column;gap:28px;">جارٍ التحميل...</div>
 </section>
 
 <div id="float-slot"></div>
@@ -26,25 +25,28 @@
 <div id="footer-slot"></div>
 <div class="toast" id="toast"></div>
 <div id="modal-root"></div>
-
 <script src="app.js"></script>
 <script>
-(async function initRoutine() {
+(async function () {
   injectSharedLayout('routine');
   await loadAppData();
-  const grid = document.getElementById('routine-grid');
-  const steps = [...APP.products].filter(p => p.step_number).sort((a,b) => a.step_number - b.step_number);
-  grid.innerHTML = steps.map(p => `
-    <div class="card" style="padding:18px;background:linear-gradient(180deg,#fff,#f6fbf7);">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-        <span style="width:36px;height:36px;border-radius:10px;background:var(--green-dark);color:var(--gold-light);display:inline-flex;align-items:center;justify-content:center;font-weight:800;">${p.step_number}</span>
-        <strong style="color:var(--green-dark);font-size:1.05rem;">${esc(p.name)}</strong>
-      </div>
-      <p style="font-size:.9rem;color:var(--muted);margin-bottom:10px;">${esc(p.usage_instructions || p.short_desc || '')}</p>
-      <div class="benefits-list">${(p.benefits || []).map(x => `<span class="benefit-pill">${esc(x)}</span>`).join('')}</div>
-    </div>
-  `).join('');
+  const box = document.getElementById('routine-list');
+  box.innerHTML = APP.bundles.map(b => {
+    const steps = (b.bundle_items || []).filter(i => i.products)
+      .map(i => APP.products.find(p => p.id === i.products.id) || i.products)
+      .sort((x, y) => (x.step_number || 99) - (y.step_number || 99));
+    return `
+      <div id="b-${b.id}" style="scroll-margin-top:90px;">
+        <div class="section-head"><div><h3>${esc(b.name)}</h3></div></div>
+        <div class="grid">${steps.map((p, n) => `
+          <div class="card" style="padding:18px;">
+            <strong style="color:var(--green-dark);">الخطوة ${n + 1}: ${esc(p.name)}</strong>
+            <p style="font-size:.9rem;color:var(--muted);margin-top:8px;">${esc(p.usage_instructions || p.short_desc || 'ستضاف قريباً.')}</p>
+          </div>`).join('')}</div>
+      </div>`;
+  }).join('') || 'لا توجد باقات حالياً.';
   loadCart();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();
 </script>
 </body>
