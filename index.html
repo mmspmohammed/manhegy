@@ -28,7 +28,12 @@
 </section>
 
 <section class="section">
-  <div class="section-head"><div><h3>معرض المنتجات</h3><small>أحدث منتجاتنا، اسحبي يمين وشمال</small></div></div>
+  <div class="section-head"><div><h3>أحدث الباقات</h3></div></div>
+  <div class="slider" id="home-bundles"></div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="section-head"><div><h3>أحدث المنتجات</h3></div></div>
   <div class="slider" id="home-gallery"></div>
   <div style="text-align:center;margin-top:14px;"><a class="btn btn-green" href="products.html">🧴 تصفح المنتجات</a></div>
 </section>
@@ -41,10 +46,6 @@
       <h4>استشارة مجانية مع الطبيب</h4>
       <p>اسألي الطبيب عن المنتجات والروتين المناسب لبشرتك وشعرك.</p>
       <a class="btn btn-wa" id="consult-wa" target="_blank" rel="noopener">احجزي استشارتك</a>
-    </div>
-    <div class="offer-card">
-      <span class="o-tag">🎁 الباقات المتوفرة</span>
-      <div id="home-bundles" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
     <div class="offer-card">
       <span class="o-tag">📸 مكافأة الستوري</span>
@@ -89,17 +90,33 @@
       <div class="price">${fmtPrice(b.price)}</div>
     </a>`;
 
-  document.getElementById('home-bundles').innerHTML = APP.bundles.map(x =>
-    `<a class="btn btn-outline" style="justify-content:space-between;" href="products.html#bundles"><span>${esc(x.name)}</span><span>${fmtPrice(x.price)}</span></a>`).join('');
-
-  document.getElementById('home-gallery').innerHTML = [...APP.products]
-    .sort((x, y) => String(y.created_at || '').localeCompare(String(x.created_at || '')))
-    .slice(0, 4)
-    .map(p => `
-      <a class="gallery-item" href="products.html">
-        <div class="g-img">${pic(p)}</div>
-        <div class="g-body"><strong>${esc(p.name)}</strong><small>${fmtPrice(p.price)}</small></div>
-      </a>`).join('');
+  const show = (id, list, link) => {
+    const box = document.getElementById(id);
+    box.innerHTML = [...list]
+      .sort((x, y) => String(y.created_at || '').localeCompare(String(x.created_at || '')))
+      .slice(0, 4)
+      .map(p => `
+        <a class="gallery-item" href="${link}">
+          <div class="g-img">${pic(p)}</div>
+          <div class="g-body"><strong>${esc(p.name)}</strong><small>${fmtPrice(p.price)}</small></div>
+        </a>`).join('');
+    autoSlide(box);
+  };
+  // تقليب تلقائي كل 3 ثواني، ويتوقف أثناء اللمس
+  function autoSlide(box) {
+    let pausedUntil = 0;
+    ['pointerdown', 'touchstart', 'touchend', 'wheel'].forEach(ev =>
+      box.addEventListener(ev, () => pausedUntil = Date.now() + 5000, { passive: true }));
+    setInterval(() => {
+      const card = box.firstElementChild;
+      if (!card || Date.now() < pausedUntil) return;
+      const atEnd = Math.abs(box.scrollLeft) + box.clientWidth >= box.scrollWidth - 5;
+      if (atEnd) box.scrollTo({ left: 0, behavior: 'smooth' });
+      else box.scrollBy({ left: -(card.offsetWidth + 12), behavior: 'smooth' });
+    }, 3000);
+  }
+  show('home-bundles', APP.bundles, 'products.html#bundles');
+  show('home-gallery', APP.products, 'products.html');
   loadCart();
 })();
 </script>
