@@ -193,7 +193,7 @@ function injectSharedLayout(activePage) {
     { id: 'offers',   href: 'offers.html',   icon: '🎁', label: 'العروض' },
     { id: 'routine',  href: 'routine.html',  icon: '🌿', label: 'روتين العناية' },
     { id: 'track',    href: 'track.html',    icon: '📦', label: 'تتبع الطلب' },
-    { id: 'track',    href: 'track.html',    icon: '📦', label: 'تتبع الطلب' },
+   
     { id: 'contact',  href: 'contact.html',  icon: '💬', label: 'تواصل معنا' }
   ];
 
