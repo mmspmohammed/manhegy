@@ -15,16 +15,19 @@
     --border: #e3ede5;
     --text: #223026;
     --danger: #c0392b;
-    --warn: #e67e22;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { background: var(--cream); color: var(--text); line-height: 1.6; min-height: 100vh; }
 
-  /* ======== LOGIN ======== */
+  .config-banner {
+    background: #c0392b; color: #fff; padding: 12px 16px;
+    text-align: center; font-weight: 700; font-size: .9rem;
+  }
+  .config-banner code { background: rgba(0,0,0,.25); padding: 2px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
+
   .login-wrap {
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--green-dark), var(--green));
-    padding: 20px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green)); padding: 20px;
   }
   .login-card {
     background: #fff; border-radius: 18px; padding: 32px 28px; width: 100%; max-width: 380px;
@@ -49,7 +52,6 @@
   .login-card button:hover { background: var(--green-dark); }
   .error { color: var(--danger); font-size: .9rem; text-align: center; min-height: 20px; }
 
-  /* ======== TOPBAR ======== */
   .topbar {
     background: var(--green-dark); color: #fff; padding: 14px 24px;
     display: flex; justify-content: space-between; align-items: center;
@@ -64,7 +66,6 @@
   }
   .user-box button:hover { background: rgba(255,255,255,.25); }
 
-  /* ======== TABS ======== */
   .tabs {
     background: #fff; border-bottom: 1px solid var(--border);
     display: flex; padding: 0 24px; gap: 4px; overflow-x: auto;
@@ -77,7 +78,6 @@
   .tab:hover { color: var(--green); }
   .tab.active { color: var(--green-dark); border-bottom-color: var(--gold); }
 
-  /* ======== MAIN ======== */
   main { padding: 24px; max-width: 1300px; margin: 0 auto; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
@@ -92,7 +92,6 @@
   }
   .btn-primary:hover { background: var(--green-dark); }
 
-  /* ======== TABLE ======== */
   .table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
   .data-table { width: 100%; border-collapse: collapse; min-width: 700px; }
   .data-table th, .data-table td {
@@ -115,7 +114,6 @@
     background: #fff; font-size: .9rem; cursor: pointer;
   }
 
-  /* ======== MODAL ======== */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,.5);
     display: flex; align-items: center; justify-content: center;
@@ -174,6 +172,8 @@
 </head>
 <body>
 
+<div id="config-banner-slot"></div>
+
 <!-- ===== LOGIN VIEW ===== -->
 <div id="login-view" class="login-wrap">
   <div class="login-card">
@@ -215,7 +215,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>الصورة</th><th>الاسم</th><th>الخطوة</th><th>السعر</th><th>الحالة</th><th>إجراءات</th>
+              <th>الصورة</th><th>الاسم</th><th>التصنيف</th><th>الخطوة</th><th>السعر</th><th>الحالة</th><th>إجراءات</th>
             </tr>
           </thead>
           <tbody id="products-tbody"></tbody>
@@ -251,7 +251,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>الهاتف</th><th>المدينة</th><th>المجموع</th><th>الحالة</th><th>تفاصيل</th>
+              <th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>الهاتف</th><th>المدينة</th><th>الشحن</th><th>المجموع</th><th>الحالة</th><th>تفاصيل</th>
             </tr>
           </thead>
           <tbody id="orders-tbody"></tbody>
@@ -265,19 +265,24 @@
 <div id="modal-root"></div>
 
 <script>
-// ======================== CONFIG ========================
+// ======================== CONFIG (نفس مفاتيح index.html) ========================
 const SUPABASE_URL = 'https://jrdgzgonalbxytfntset.supabase.co';   // ⬅️ استبدل
-const SUPABASE_ANON_KEY = 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb';                 // ⬅️                  // ⬅️ استبدل
+const SUPABASE_ANON_KEY = 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb';                 // ⬅️ استبدل
+
+const CONFIG_OK = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
+if (!CONFIG_OK) {
+  document.getElementById('config-banner-slot').innerHTML = `
+    <div class="config-banner">
+      ⚠️ لم يتم وضع مفاتيح Supabase بعد في <code>admin.html</code> — استبدلي
+      <code>SUPABASE_URL</code> و <code>SUPABASE_ANON_KEY</code> بالقيم الحقيقية.
+    </div>`;
+}
 
 const { createClient } = supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ======================== STATE ========================
-const state = {
-  products: [],
-  bundles: [],
-  orders: []
-};
+const state = { products: [], bundles: [], orders: [] };
 
 const ORDER_STATUS = {
   pending: 'قيد الانتظار',
@@ -287,6 +292,19 @@ const ORDER_STATUS = {
   cancelled: 'ملغى'
 };
 
+const CATEGORY_LABELS = {
+  face: 'البشرة والوجه',
+  lips: 'الشفاه',
+  hair: 'الشعر',
+  body: 'الجسم'
+};
+
+const PAYMENT_LABELS = {
+  cash_on_delivery: 'الدفع عند الاستلام',
+  sham_cash: 'شام كاش',
+  liratak: 'ليرتك (قريباً)'
+};
+
 // ======================== UTIL ========================
 function esc(s) {
   if (s == null) return '';
@@ -294,11 +312,9 @@ function esc(s) {
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[m]));
 }
-
 function closeModal() {
   document.getElementById('modal-root').innerHTML = '';
 }
-
 function openModal(html) {
   document.getElementById('modal-root').innerHTML = `
     <div class="modal-backdrop" onclick="if(event.target.classList.contains('modal-backdrop')) closeModal()">
@@ -310,6 +326,10 @@ function openModal(html) {
 // ======================== AUTH ========================
 document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!CONFIG_OK) {
+    document.getElementById('login-error').textContent = '❌ يجب استبدال مفاتيح Supabase أولاً';
+    return;
+  }
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
   document.getElementById('login-error').textContent = '';
@@ -347,7 +367,6 @@ async function init() {
 document.querySelectorAll('.tab').forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
-
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
@@ -390,13 +409,14 @@ async function loadOrders() {
 function renderProducts() {
   const tbody = document.getElementById('products-tbody');
   if (state.products.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888;padding:30px;">لا توجد منتجات بعد</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;padding:30px;">لا توجد منتجات بعد</td></tr>';
     return;
   }
   tbody.innerHTML = state.products.map(p => `
     <tr>
       <td>${p.image_url ? `<img src="${esc(p.image_url)}" class="thumb" alt="">` : '—'}</td>
       <td><strong>${esc(p.name)}</strong></td>
+      <td>${esc(CATEGORY_LABELS[p.category] || 'البشرة والوجه')}</td>
       <td>${p.step_number ?? '—'}</td>
       <td>${p.price} ل.س.ج</td>
       <td>${p.is_active ? '✅ نشط' : '❌ مخفي'}</td>
@@ -435,8 +455,9 @@ async function deleteProduct(id) {
 function openProductModal(id) {
   const p = id
     ? state.products.find(x => x.id === id)
-    : { name:'', slug:'', short_desc:'', description:'', benefits:[], usage_instructions:'', price:0, old_price:null, step_number:null, image_url:'', is_active:true };
+    : { name:'', slug:'', category:'face', short_desc:'', description:'', benefits:[], usage_instructions:'', price:0, old_price:null, step_number:null, image_url:'', is_active:true };
   const benefitsStr = (p.benefits || []).join(', ');
+  const curCat = p.category || 'face';
 
   openModal(`
     <h3>${id ? 'تعديل منتج' : 'منتج جديد'}</h3>
@@ -449,6 +470,15 @@ function openProductModal(id) {
 
       <label>الـ slug (أحرف إنجليزية وأرقام وشرطات فقط)
         <input id="p-slug" value="${esc(p.slug)}" required pattern="[a-z0-9-]+" title="أحرف صغيرة وأرقام وشرطات فقط">
+      </label>
+
+      <label>التصنيف
+        <select id="p-category">
+          <option value="face" ${curCat === 'face' ? 'selected' : ''}>البشرة والوجه</option>
+          <option value="lips" ${curCat === 'lips' ? 'selected' : ''}>الشفاه</option>
+          <option value="hair" ${curCat === 'hair' ? 'selected' : ''}>الشعر</option>
+          <option value="body" ${curCat === 'body' ? 'selected' : ''}>الجسم</option>
+        </select>
       </label>
 
       <label>وصف قصير
@@ -522,6 +552,7 @@ async function saveProduct(e) {
   const payload = {
     name: document.getElementById('p-name').value.trim(),
     slug: document.getElementById('p-slug').value.trim(),
+    category: document.getElementById('p-category').value,
     short_desc: document.getElementById('p-short').value.trim() || null,
     description: document.getElementById('p-desc').value.trim() || null,
     benefits: document.getElementById('p-benefits').value.split(',').map(s => s.trim()).filter(Boolean),
@@ -698,7 +729,6 @@ async function saveBundle(e) {
     const { error } = await sb.from('bundles').update(payload).eq('id', id);
     if (error) { alert('خطأ: ' + error.message); return; }
     bundleId = id;
-    // حذف العناصر القديمة ثم إعادة إدخالها
     await sb.from('bundle_items').delete().eq('bundle_id', id);
   } else {
     const { data, error } = await sb.from('bundles').insert(payload).select().single();
@@ -731,7 +761,7 @@ async function saveBundle(e) {
 function renderOrders() {
   const tbody = document.getElementById('orders-tbody');
   if (state.orders.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#888;padding:30px;">لا توجد طلبات بعد</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#888;padding:30px;">لا توجد طلبات بعد</td></tr>';
     return;
   }
   tbody.innerHTML = state.orders.map(o => `
@@ -741,6 +771,10 @@ function renderOrders() {
       <td><strong>${esc(o.customer_name)}</strong></td>
       <td>${esc(o.phone)}</td>
       <td>${esc(o.city || '—')}</td>
+      <td>
+        ${esc(o.shipping_company || '—')}
+        ${o.shipping_branch ? `<br><small style="color:#888">${esc(o.shipping_branch)}</small>` : ''}
+      </td>
       <td>${o.total} ل.س.ج</td>
       <td>
         <select onchange="updateOrderStatus('${o.id}', this.value)">
@@ -783,10 +817,16 @@ function viewOrder(id) {
     <div class="order-details">
       <p><strong>العميل:</strong> ${esc(o.customer_name)}</p>
       <p><strong>الهاتف:</strong> ${esc(o.phone)}</p>
+
+      <p><strong>شركة الشحن:</strong> ${esc(o.shipping_company || '—')}</p>
+      ${o.shipping_governorate ? `<p><strong>المحافظة:</strong> ${esc(o.shipping_governorate)}</p>` : ''}
+      ${o.shipping_branch ? `<p><strong>الفرع:</strong> ${esc(o.shipping_branch)}</p>` : ''}
+      ${o.shipping_branch_details ? `<p><strong>تفاصيل الفرع:</strong> ${esc(o.shipping_branch_details)}</p>` : ''}
+
       <p><strong>المدينة:</strong> ${esc(o.city || '—')}</p>
       <p><strong>العنوان:</strong> ${esc(o.address || '—')}</p>
       ${o.notes ? `<p><strong>ملاحظات:</strong> ${esc(o.notes)}</p>` : ''}
-      <p><strong>طريقة الدفع:</strong> ${o.payment_method === 'cash_on_delivery' ? 'عند الاستلام' : esc(o.payment_method)}</p>
+      <p><strong>طريقة الدفع:</strong> ${PAYMENT_LABELS[o.payment_method] || esc(o.payment_method || '—')}</p>
 
       <div class="table-wrap" style="margin-top:12px;box-shadow:none;">
         <table class="data-table" style="min-width:auto;">
