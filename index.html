@@ -6,71 +6,51 @@
 <title>ELORA Beauty | الرئيسية</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="styles.css">
+<style>
+.slider { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:10px; -webkit-overflow-scrolling:touch; }
+.slider .gallery-item { flex:0 0 min(62%, 250px); scroll-snap-align:start; }
+</style>
 </head>
 <body>
 <div id="topbar-slot"></div>
 <div id="notif-slot"></div>
 <div id="sidebar-slot"></div>
 
-<section class="page-hero hero" id="home">
+<section class="page-hero hero">
   <div class="hero-inner">
     <div>
       <span class="hero-badge">🌿 ELORA Skin &amp; Hair Care</span>
       <h2>جمال طبيعي يدوم... <span>عناية متكاملة</span> لبشرة أكثر نقاءً وترطيباً وإشراقاً</h2>
-      <p>منتجات طبيعية مختارة بعناية، وعروض مستمرة على كل طلب، مع خصم خاص عند مشاركة نتائجك.</p>
-      <div class="hero-actions">
-        <a class="btn btn-gold" href="offers.html">🎁 العروض المستمرة</a>
-        <a class="btn btn-outline" href="products.html">🧴 تصفحي المنتجات</a>
-        <a class="btn btn-wa" href="https://wa.me/963996620345" target="_blank" rel="noopener" id="hero-wa-btn">💬 اطلبي عبر واتساب</a>
-      </div>
+      <p>منتجات طبيعية مختارة بعناية، وعروض مستمرة على كل طلب.</p>
     </div>
-
-    <!-- بطاقة الباقة في الـ Hero (مربوطة بـ Supabase) -->
-    <div class="card" style="padding:14px;text-align:center;">
-      <div class="card-img-wrap" style="height:220px;border:none;background:transparent;">
-        <img id="hero-bundle-img" src="" alt="باقة ELORA المتكاملة" style="display:none;max-width:100%;max-height:100%;object-fit:contain;">
-        <span id="hero-bundle-placeholder" style="font-size:3rem;opacity:.75;">🎁</span>
-      </div>
-      <strong id="hero-bundle-name" style="color:var(--green-dark);">باقة العناية المتكاملة</strong>
-      <div style="color:var(--green);font-weight:900;font-size:1.25rem;">
-        <span id="hero-bundle-price">1750</span> ل.س.ج
-        <small id="hero-bundle-old" style="text-decoration:line-through;color:#999;font-weight:400;font-size:.85rem;">2000</small>
-      </div>
-    </div>
-  </div>
-
-  <div class="section" style="padding-bottom:0;">
-    <div class="gallery-strip" id="home-gallery"></div>
+    <div class="card" style="padding:14px;text-align:center;" id="hero-bundle"></div>
   </div>
 </section>
 
 <section class="section">
-  <div class="section-head">
-    <div><h3>عروضنا المستمرة</h3><small>مزايا دائمة مع كل طلب من ELORA</small></div>
-    <a class="btn btn-outline" style="padding:8px 14px;font-size:.85rem" href="offers.html">كل العروض</a>
-  </div>
+  <div class="section-head"><div><h3>معرض المنتجات</h3><small>أحدث منتجاتنا، اسحبي يمين وشمال</small></div></div>
+  <div class="slider" id="home-gallery"></div>
+  <div style="text-align:center;margin-top:14px;"><a class="btn btn-green" href="products.html">🧴 تصفح المنتجات</a></div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="section-head"><div><h3>عروض ELORA Beauty</h3></div></div>
   <div class="grid">
     <div class="offer-card">
-      <span class="o-tag">🎁 باقة التوفير</span>
-      <h4>باقة العناية المتكاملة (4 منتجات)</h4>
-      <p>غسول + سيروم + زبدة شيا وكافيار + مرطب شفاه.</p>
-      <div class="o-highlight">1750 ل.س.ج</div>
-      <p style="font-size:.85rem;">بدلاً من 2000 ل.س.ج — توفير 250 ل.س.ج.</p>
-      <a class="btn btn-green" href="products.html">اطلبي الباقة</a>
+      <span class="o-tag">👩‍⚕️ مجاناً</span>
+      <h4>استشارة مجانية مع الطبيب</h4>
+      <p>اسألي الطبيب عن المنتجات والروتين المناسب لبشرتك وشعرك.</p>
+      <a class="btn btn-wa" id="consult-wa" target="_blank" rel="noopener">احجزي استشارتك</a>
+    </div>
+    <div class="offer-card">
+      <span class="o-tag">🎁 الباقات المتوفرة</span>
+      <div id="home-bundles" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
     <div class="offer-card">
       <span class="o-tag">📸 مكافأة الستوري</span>
       <h4>خصم 15% على طلبك القادم</h4>
-      <p>وثّقي نتائج استخدامك، شاركيها في الستوري، وأرسلي الصور لحسابنا لتحصلي على كود خصم 15%.</p>
-      <div class="o-highlight">خصم 15%</div>
-      <a class="btn btn-gold" href="offers.html">التفاصيل</a>
-    </div>
-    <div class="offer-card">
-      <span class="o-tag">✨ على كل طلب</span>
-      <h4>عرض مستمر مع كل طلب</h4>
-      <p>تغليف هدية فاخر + استشارة عناية مجانية تناسب نوع بشرتك مع كل طلب.</p>
-      <div class="o-highlight">هدية + استشارة</div>
-      <a class="btn btn-wa" href="https://wa.me/963996620345" target="_blank" rel="noopener" id="offer-wa-btn">اطلبي الآن</a>
+      <p>1. استخدمي منتجاتك ووثّقي النتيجة.<br>2. شاركيها بالستوري.<br>3. أرسلي لنا صورة الستوري لتستلمي كود الخصم.</p>
+      <a class="btn btn-wa" id="story-wa" target="_blank" rel="noopener">إرسال عبر واتساب</a>
     </div>
   </div>
 </section>
@@ -93,79 +73,33 @@
 
 <script src="app.js"></script>
 <script>
-(async function initHome() {
+(async function () {
   injectSharedLayout('home');
-  document.getElementById('hero-wa-btn').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}`;
-  document.getElementById('offer-wa-btn').href = `https://wa.me/${CONFIG.WHATSAPP_PHONE}`;
-
+  const wa = t => `https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent(t)}`;
+  document.getElementById('consult-wa').href = wa('مرحباً ELORA Beauty 🌿 أريد حجز استشارة مجانية مع الطبيب');
+  document.getElementById('story-wa').href = wa('مرحباً ELORA Beauty 🌿 أريد إرسال ستوري للحصول على خصم 15%');
   await loadAppData();
 
-  // ======================== 1) بطاقة الباقة في الـ Hero ========================
-  const firstBundle = APP.bundles[0];
-  if (firstBundle) {
-    const heroImg = document.getElementById('hero-bundle-img');
-    const placeholder = document.getElementById('hero-bundle-placeholder');
+  const pic = x => x.image_url ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="imgFallback(this)">` : '<span style="font-size:2rem">🌿</span>';
+  const b = APP.bundles[0];
+  if (b) document.getElementById('hero-bundle').innerHTML = `
+    <a href="products.html#bundles" style="text-decoration:none;">
+      <div class="card-img-wrap" style="height:220px;border:none;">${pic(b)}</div>
+      <strong style="color:var(--green-dark);">${esc(b.name)}</strong>
+      <div class="price">${fmtPrice(b.price)}</div>
+    </a>`;
 
-    if (heroImg && firstBundle.image_url) {
-      heroImg.src = firstBundle.image_url;
-      heroImg.style.display = 'block';
-      if (placeholder) placeholder.style.display = 'none';
-      // في حال فشل تحميل الصورة نرجع نعرض الأيقونة البديلة
-      heroImg.onerror = () => {
-        heroImg.style.display = 'none';
-        if (placeholder) placeholder.style.display = 'block';
-      };
-    }
+  document.getElementById('home-bundles').innerHTML = APP.bundles.map(x =>
+    `<a class="btn btn-outline" style="justify-content:space-between;" href="products.html#bundles"><span>${esc(x.name)}</span><span>${fmtPrice(x.price)}</span></a>`).join('');
 
-    const nameEl = document.getElementById('hero-bundle-name');
-    if (nameEl && firstBundle.name) nameEl.textContent = firstBundle.name;
-
-    const priceEl = document.getElementById('hero-bundle-price');
-    if (priceEl) priceEl.textContent = Number(firstBundle.price || 0).toLocaleString('ar-SY');
-
-    const oldEl = document.getElementById('hero-bundle-old');
-    if (oldEl) {
-      if (firstBundle.old_price) {
-        oldEl.textContent = Number(firstBundle.old_price).toLocaleString('ar-SY');
-        oldEl.style.display = 'inline';
-      } else {
-        oldEl.style.display = 'none';
-      }
-    }
-  }
-
-  // ======================== 2) معرض الصور (الباقة + المنتجات) ========================
-  const gallery = document.getElementById('home-gallery');
-  const items = [];
-
-  APP.bundles.slice(0, 1).forEach(b => items.push({
-    name: b.name,
-    price: b.price,
-    img: b.image_url || '',
-    link: 'offers.html'
-  }));
-
-  APP.products.slice(0, 3).forEach(p => items.push({
-    name: p.name,
-    price: p.price,
-    img: p.image_url || '',
-    link: 'products.html'
-  }));
-
-  gallery.innerHTML = items.map(it => `
-    <a class="gallery-item" href="${it.link}">
-      <div class="g-img">
-        ${it.img
-          ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" onerror="imgFallback(this)">`
-          : '<span style="font-size:2rem;">🌿</span>'}
-      </div>
-      <div class="g-body">
-        <strong>${esc(it.name)}</strong>
-        <small>${fmtPrice(it.price)}</small>
-      </div>
-    </a>
-  `).join('');
-
+  document.getElementById('home-gallery').innerHTML = [...APP.products]
+    .sort((x, y) => String(y.created_at || '').localeCompare(String(x.created_at || '')))
+    .slice(0, 4)
+    .map(p => `
+      <a class="gallery-item" href="products.html">
+        <div class="g-img">${pic(p)}</div>
+        <div class="g-body"><strong>${esc(p.name)}</strong><small>${fmtPrice(p.price)}</small></div>
+      </a>`).join('');
   loadCart();
 })();
 </script>
