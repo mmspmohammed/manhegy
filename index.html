@@ -17,13 +17,12 @@
 <div id="sidebar-slot"></div>
 
 <section class="page-hero hero">
-  <div class="hero-inner">
+  <div class="hero-inner" style="grid-template-columns:1fr;text-align:center;">
     <div>
       <span class="hero-badge">🌿 ELORA Skin &amp; Hair Care</span>
       <h2>جمال طبيعي يدوم... <span>عناية متكاملة</span> لبشرة أكثر نقاءً وترطيباً وإشراقاً</h2>
       <p>منتجات طبيعية مختارة بعناية، وعروض مستمرة على كل طلب.</p>
     </div>
-    <div class="card" style="padding:14px;text-align:center;" id="hero-bundle"></div>
   </div>
 </section>
 
@@ -82,13 +81,6 @@
   await loadAppData();
 
   const pic = x => x.image_url ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="imgFallback(this)">` : '<span style="font-size:2rem">🌿</span>';
-  const b = APP.bundles[0];
-  if (b) document.getElementById('hero-bundle').innerHTML = `
-    <a href="products.html#bundles" style="text-decoration:none;">
-      <div class="card-img-wrap" style="height:220px;border:none;">${pic(b)}</div>
-      <strong style="color:var(--green-dark);">${esc(b.name)}</strong>
-      <div class="price">${fmtPrice(b.price)}</div>
-    </a>`;
 
   const show = (id, list, link) => {
     const box = document.getElementById(id);
