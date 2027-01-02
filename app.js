@@ -178,7 +178,7 @@ async function loadAppData() {
   }
   const [pRes, bRes] = await Promise.all([
     sb.from('products').select('*').eq('is_active', true).order('step_number', { ascending: true, nullsFirst: false }),
-    sb.from('bundles').select('*, bundle_items(quantity, products(id, name, price, image_url))').eq('is_active', true)
+    sb.from('bundles').select('*, bundle_items(quantity, products(id, name, price, image_url))').eq('is_active', true).order('price', { ascending: false })
   ]);
   APP.products = (pRes.data && pRes.data.length) ? pRes.data : FALLBACK_PRODUCTS;
   APP.bundles = (bRes.data && bRes.data.length) ? bRes.data : FALLBACK_BUNDLES;
