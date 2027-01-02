@@ -14,21 +14,16 @@
 
 <section class="page-hero">
   <h2>معرض المنتجات</h2>
-  <p>منتجات ELORA الطبيعية للعناية المتكاملة — اختاري التصنيف المناسب لك.</p>
+  <p>الباقات أولاً، وبعدها المنتجات الفردية.</p>
 </section>
-
 <section class="section">
-  <div class="section-head"><div><h3>الباقة المميزة</h3><small>توفير 250 ل.س.ج + خصم 15% للستوري</small></div></div>
-  <div id="bundle-container"><div style="text-align:center;padding:24px;color:var(--muted);">جارٍ التحميل...</div></div>
+  <div class="section-head"><div><h3>الباقات</h3></div></div>
+  <div id="bundle-container" style="display:flex;flex-direction:column;gap:18px;">جارٍ التحميل...</div>
 </section>
-
 <section class="section" style="padding-top:0;">
-  <div class="section-head"><div><h3>المنتجات الفردية</h3><small>4 خطوات لعناية متكاملة</small></div></div>
-
-  <!-- شريط الفلتر -->
+  <div class="section-head"><div><h3>المنتجات الفردية</h3></div></div>
   <div id="category-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;"></div>
-
-  <div class="grid" id="products-grid"></div>
+  <div class="grid" id="products-grid" style="align-items:start;"></div>
 </section>
 
 <div id="float-slot"></div>
@@ -36,106 +31,65 @@
 <div id="footer-slot"></div>
 <div class="toast" id="toast"></div>
 <div id="modal-root"></div>
-
 <script src="app.js"></script>
 <script>
-(async function initProducts() {
+const waOrder = (x) => `https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب: ' + x.name + ' بسعر ' + x.price + ' ل.س.ج')}`;
+let activeCategory = 'all';
+
+function renderBundles() {
+  document.getElementById('bundle-container').innerHTML = APP.bundles.map(b => `
+    <div class="bundle-highlight">
+      <div class="bundle-img">${b.image_url ? `<img src="${esc(b.image_url)}" alt="${esc(b.name)}" onerror="imgFallback(this)">` : '<span style="font-size:3rem">🎁</span>'}</div>
+      <div>
+        ${b.old_price > b.price ? `<span class="bundle-tag">توفير ${fmtPrice(b.old_price - b.price)}</span>` : ''}
+        <h4>${esc(b.name)}</h4>
+        <p>${esc(b.description || '')}</p>
+        <div class="bundle-contents">${(b.bundle_items || []).filter(i => i.products).map(i => `<span class="bundle-chip">${esc(i.products.name)} ×${i.quantity}</span>`).join('')}</div>
+        <div class="bundle-price-row">
+          <span class="bundle-price">${fmtPrice(b.price)}</span>
+          ${b.old_price ? `<span class="bundle-old">${fmtPrice(b.old_price)}</span>` : ''}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:inherit;">
+          <button class="btn btn-gold" onclick="addBundleToCart('${b.id}')">➕ أضيفي للسلة</button>
+          <a class="btn btn-outline" href="routine.html#b-${b.id}">🌿 روتين الباقة</a>
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="${waOrder(b)}">واتساب</a>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderProducts() {
+  document.getElementById('category-filters').innerHTML = CATEGORIES.map(c =>
+    `<button class="btn ${activeCategory === c.id ? 'btn-green' : 'btn-outline'}" style="padding:8px 16px;font-size:.88rem;" onclick="activeCategory='${c.id}';renderProducts()">${c.label}</button>`).join('');
+  const list = APP.products.filter(p => activeCategory === 'all' || (p.category || 'face') === activeCategory);
+  document.getElementById('products-grid').innerHTML = list.map(p => `
+    <article class="card">
+      <div class="card-img-wrap">${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="imgFallback(this)">` : '<span style="font-size:2.4rem">🌿</span>'}</div>
+      <div class="card-body">
+        <h4>${esc(p.name)}</h4>
+        <p class="card-desc">${esc(p.short_desc || '')}</p>
+        <div class="benefits-list">${(p.benefits || []).map(x => `<span class="benefit-pill">${esc(x)}</span>`).join('')}</div>
+        <details style="margin-bottom:12px;font-size:.88rem;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--green-dark);">التفاصيل وطريقة الاستخدام</summary>
+          ${p.description ? `<p style="margin-top:8px;">${esc(p.description)}</p>` : ''}
+          <p style="margin-top:8px;"><strong>طريقة الاستخدام:</strong> ${esc(p.usage_instructions || 'ستضاف قريباً.')}</p>
+        </details>
+        <div class="price-line">
+          <span class="price">${fmtPrice(p.price)}</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-green" style="padding:8px 12px;font-size:.84rem" onclick="addProductToCart('${p.id}')">إضافة</button>
+            <a class="btn btn-wa" style="padding:8px 12px;font-size:.84rem" target="_blank" rel="noopener" href="${waOrder(p)}">واتساب</a>
+          </div>
+        </div>
+      </div>
+    </article>`).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--muted);">لا توجد منتجات في هذا التصنيف حالياً 🌿</div>';
+}
+
+(async function () {
   injectSharedLayout('products');
   await loadAppData();
-
-  // ============ عرض الباقة ============
-  const bContainer = document.getElementById('bundle-container');
-  const b = APP.bundles[0];
-  if (b) {
-    const chips = (b.bundle_items || []).filter(x => x.products).map(x =>
-      `<span class="bundle-chip">${esc(x.products.name)} ×${x.quantity}</span>`
-    ).join('');
-    bContainer.innerHTML = `
-      <div class="bundle-highlight">
-        <div class="bundle-img">
-          ${b.image_url ? `<img src="${esc(b.image_url)}" alt="${esc(b.name)}" onerror="imgFallback(this)">` : '<span>🎁</span>'}
-        </div>
-        <div>
-          <span class="bundle-tag">${b.old_price ? 'توفير ' + fmtPrice(b.old_price - b.price) : 'عرض خاص'}</span>
-          <h4>${esc(b.name)}</h4>
-          <p>${esc(b.description || '')}</p>
-          <div class="bundle-contents">${chips}</div>
-          <div class="bundle-price-row">
-            <span class="bundle-price">${fmtPrice(b.price)}</span>
-            ${b.old_price ? `<span class="bundle-old">${fmtPrice(b.old_price)}</span>` : ''}
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:inherit;">
-            <button class="btn btn-gold" onclick="addBundleToCart('${b.id}')">➕ أضيفي الباقة للسلة</button>
-            <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب: ' + b.name + ' بسعر ' + b.price + ' ل.س.ج')}">💬 اطلبي عبر واتساب</a>
-          </div>
-        </div>
-      </div>`;
-  }
-
-  // ============ الفلتر ============
-  let activeCategory = 'all';
-
-  function renderFilters() {
-    const bar = document.getElementById('category-filters');
-    bar.innerHTML = CATEGORIES.map(c => {
-      const active = activeCategory === c.id;
-      const style = active
-        ? 'background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(35,122,47,.3);'
-        : 'background:#fff;color:var(--green-dark);border:1.5px solid var(--border);';
-      return `<button class="btn" style="padding:8px 16px;font-size:.88rem;border-radius:999px;${style}" onclick="setCategory('${c.id}')">${esc(c.label)}</button>`;
-    }).join('');
-  }
-
-  window.setCategory = function(id) {
-    activeCategory = id;
-    renderFilters();
-    renderGrid();
-  };
-
-  function renderGrid() {
-    const grid = document.getElementById('products-grid');
-    let list = APP.products;
-    if (activeCategory !== 'all') {
-      list = list.filter(p => (p.category || 'face') === activeCategory);
-    }
-
-    if (list.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);">
-        لا توجد منتجات في هذا التصنيف حالياً 🌿
-      </div>`;
-      return;
-    }
-
-    grid.innerHTML = list.map(p => {
-      const cat = p.category || 'face';
-      return `
-      <article class="card">
-        <div class="card-img-wrap">
-          ${p.step_number ? `<span class="step-badge">الخطوة ${p.step_number}</span>` : ''}
-          ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="imgFallback(this)">` : '<span style="font-size:2.4rem">🌿</span>'}
-        </div>
-        <div class="card-body">
-          <h4>${esc(p.name)}</h4>
-          <p class="card-desc">${esc(p.short_desc || p.description || '')}</p>
-          <div class="benefits-list">
-            <span class="benefit-pill" style="background:var(--gold-light);color:#6b5200;">${esc(categoryLabel(cat))}</span>
-            ${(p.benefits || []).slice(0, 3).map(x => `<span class="benefit-pill">${esc(x)}</span>`).join('')}
-          </div>
-          <div class="price-line">
-            <span class="price">${fmtPrice(p.price)}</span>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-green" style="padding:8px 12px;font-size:.84rem" onclick="addProductToCart('${p.id}')">إضافة</button>
-              <a class="btn btn-wa" style="padding:8px 12px;font-size:.84rem" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent('مرحباً ELORA Beauty 🌿 أريد طلب: ' + p.name + ' بسعر ' + p.price + ' ل.س.ج')}">واتساب</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      `;
-    }).join('');
-  }
-
-  renderFilters();
-  renderGrid();
+  renderBundles();
+  renderProducts();
   loadCart();
 })();
 </script>
