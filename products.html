@@ -16,7 +16,7 @@
   <h2>معرض المنتجات</h2>
   <p>الباقات أولاً، وبعدها المنتجات الفردية.</p>
 </section>
-<section class="section">
+<section class="section" id="bundles" style="scroll-margin-top:80px;">
   <div class="section-head"><div><h3>الباقات</h3></div></div>
   <div id="bundle-container" style="display:flex;flex-direction:column;gap:18px;">جارٍ التحميل...</div>
 </section>
@@ -91,6 +91,7 @@ function renderProducts() {
   renderBundles();
   renderProducts();
   loadCart();
+  if (location.hash === '#bundles') document.getElementById('bundles').scrollIntoView();
 })();
 </script>
 </body>
