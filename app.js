@@ -1,23 +1,130 @@
 // ======================== الإعدادات ========================
 const CONFIG = {
-  SUPABASE_URL: 'https://jrdgzgonalbxytfntset.supabase.co',          // ⬅️ رابط مشروعك
-  SUPABASE_ANON_KEY: 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb',                        // ⬅️ مفتاح anon
-  WHATSAPP_PHONE: '963996620345',                            // ⬅️ واتساب بصيغة دولية بدون +
-  FACEBOOK_URL: 'https://www.facebook.com/share/1KsAnu2C2J/',      // ⬅️ رابط صفحة فيسبوك
-  INSTAGRAM_URL: 'https://www.instagram.com/elorabeauty260',     // ⬅️ إنستغرام
-  STORY_DISCOUNT: 15                                         // خصم الستوري %
+  SUPABASE_URL: 'https://jrdgzgonalbxytfntset.supabase.co',          // ⬅️ رابط مشروعك الحقيقي
+  SUPABASE_ANON_KEY: 'sb_publishable_SVRx0aBfBMk6jBxzqKmu5Q_ekyKOFSb',                        // ⬅️ مفتاح anon الحقيقي
+  WHATSAPP_PHONE: '963996620345',
+  FACEBOOK_URL: 'https://www.facebook.com/share/1KsAnu2C2J/',
+  INSTAGRAM_URL: 'https://www.instagram.com/elorabeauty260',
+  STORY_DISCOUNT: 15
 };
 
 const CONFIG_OK = !CONFIG.SUPABASE_URL.includes('YOUR-PROJECT') && !CONFIG.SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
 const sb = window.supabase && CONFIG_OK ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
 
-// بيانات احتياطية (تظهر حتى قبل ربط Supabase)
-const FALLBACK_PRODUCTS = [
-  { id: 'p1', name: 'غسول الوجه الرغوي', slug: 'foaming-face-cleanser', short_desc: 'تنظيف عميق ومظهر نقي لبشرة أكثر صحة ونعومة.', benefits: ['تنظيف عميق','مظهر نقي','ترطيب لطيف'], usage_instructions: 'بَلّي وجهك بالماء الفاتر، ضعي كمية مناسبة من الرغوة ودلكي البشرة بحركات دائرية لطيفة لمدة دقيقة، ثم اشطفي جيداً بالماء صباحاً ومساءً.', price: 600, step_number: 1, image_url: 'cleanser.jpg' },
-  { id: 'p2', name: 'سيروم الهيالورونيك أسيد', slug: 'hyaluronic-acid-serum', short_desc: 'ترطيب عميق ونضارة لافتة دون إغلاق المسام.', benefits: ['ترطيب عميق','نضارة لافتة','تغذية'], usage_instructions: 'ضعي 3 إلى 4 قطرات على بشرة نظيفة ورطبة قليلاً بعد الغسول، ووزّعيه بلطف مع التربيت الخفيف على الوجه والرقبة حتى يمتص بالكامل.', price: 550, step_number: 2, image_url: 'serum.jpg' },
-  { id: 'p3', name: 'زبدة الشيا والكافيار', slug: 'shea-caviar-butter', short_desc: 'تغذية وترميم للبشرة الجافة وندوب الحبوب.', benefits: ['تغذية','ترطيب عميق','نضارة'], usage_instructions: 'ضعي طبقة رقيقة على البشرة بعد امتصاص السيروم، ودلكيها بلطف حتى تتشربها البشرة؛ يُفضّل استخدامها مساءً أو على المناطق الجافة يومياً.', price: 500, step_number: 3, image_url: 'shea.jpg' },
-  { id: 'p4', name: 'مرطب الشفاه', slug: 'lip-balm', short_desc: 'نعومة فورية وترطيب طويل الأمد للشفاه.', benefits: ['نضارة لافتة','ترطيب عميق','تغذية'], usage_instructions: 'ضعي طبقة لطيفة على الشفاه يومياً عند الحاجة، وخاصة قبل النوم للحصول على شفاه ناعمة ومرطبة طوال اليوم.', price: 350, step_number: 4, image_url: 'lipbalm.jpg' }
+// ======================== التصنيفات ========================
+const CATEGORIES = [
+  { id: 'all',  label: 'الكل' },
+  { id: 'face', label: 'البشرة والوجه' },
+  { id: 'lips', label: 'الشفاه' },
+  { id: 'hair', label: 'الشعر' },
+  { id: 'body', label: 'الجسم' }
 ];
+function categoryLabel(id) {
+  const c = CATEGORIES.find(x => x.id === id);
+  return c ? c.label : 'أخرى';
+}
+
+// ======================== طرق الدفع ========================
+const PAYMENT_LABELS = {
+  cash_on_delivery: 'الدفع عند الاستلام',
+  sham_cash: 'شام كاش',
+  liratak: 'ليرتك (قريباً)'
+};
+
+// ======================== بيانات شركة القدموس (من ملف PDF) ========================
+const QADMOUS_BRANCHES = {
+  'اللاذقية': [
+    { name: 'المكتب الرئيسي', address: 'ساحة الأوقاف - بناء القدموس', phone: '0998769270' },
+    { name: 'مكتب الكراج', address: 'كراج البولمان - دوار اليمن', phone: '0991077022 / 041361755' },
+    { name: 'دوار الزراعة', address: 'بنائية الياطر - جانب بوظة أمية', phone: '0988744800' },
+    { name: 'المحافظة', address: 'خلف بناء المحافظة الجديدة', phone: '0993307817 / 041233254' },
+    { name: 'الرمل الشمالي', address: 'جانب نادي معلا الرياضي', phone: '0993307782' },
+    { name: 'حي الصليبة', address: 'سوق التجار', phone: '0932519486' },
+    { name: 'السخابة', address: 'جانب سوق الهال', phone: '0938980626' },
+    { name: 'جملة', address: 'الملعب البلدي / الكراج الجديد', phone: '0993300921 / 0993300926' },
+    { name: 'القرادة', address: 'دوار بيت جديد', phone: '0933520392' },
+    { name: 'سقوبين', address: 'سقوبين', phone: '0988697132 / 041260091' }
+  ],
+  'طرطوس': [
+    { name: 'المكتب الرئيسي', address: 'طرطوس - البلدية', phone: '0985077191 / 0432221100' },
+    { name: 'الكراج القديم', address: 'الكورنيش الشرقي - جانب سوق الخضار', phone: '099337778 / 043314485' },
+    { name: 'الشيخ سعد', address: 'أوتوستراد طرطوس - قبل كازية الشيخ سعد', phone: '0936412412' },
+    { name: 'سوق الهال', address: 'سوق الهال', phone: '0939836630' },
+    { name: 'المنطار', address: 'طريق طرطوس طرابلس - جانب البلدية', phone: '0993307810' },
+    { name: 'بانياس', address: 'الكورنيش - جانب مديرية النقل', phone: '0988950500' },
+    { name: 'صافيتا', address: 'الحارة الشرقية - أول طريق البازار مقابل سيرتيل', phone: '0993300918' },
+    { name: 'الدريكيش', address: 'السوق - ساحة الجامع', phone: '0993300917' },
+    { name: 'الشيخ بدر', address: 'ساحة الشيخ بدر', phone: '0993300925' },
+    { name: 'مدينة القدموس', address: 'السوق - دخلة توفير البريد', phone: '0993300919' },
+    { name: 'محطة الرمال الذهبية', address: 'أوتوستراد طرطوس اللاذقية - المحطة الغربية', phone: '0930974212' }
+  ],
+  'دمشق وريفها': [
+    { name: 'الحمرا', address: 'شارع الحمرا', phone: '0988003038 / 0113320845' },
+    { name: 'البرامكة', address: 'زقاق الجن - مقابل ملعب تشرين جانب وكالة مازدا', phone: '0993300904' },
+    { name: 'الحريقة', address: 'بالقرب من بنك سورية والمهجر', phone: '0993307780' },
+    { name: 'شارع بغداد', address: 'مقابل كازية عوض', phone: '0993300935' },
+    { name: 'البحصة', address: 'جسر فكتوريا - جانب فندق القيروان', phone: '0993307798' },
+    { name: 'فكتوريا', address: 'فكتوريا - مكتب النور', phone: '0997253866' },
+    { name: 'المرجة', address: 'بناء الشرابي - مدخل فندق نجمة الشرق', phone: '0932416672' },
+    { name: 'المزة 86', address: 'قبل ساحة عروس الجبل - جانب ملحمة الغدير', phone: '0993307815' },
+    { name: 'الدحاديل', address: 'حي القدم - ساحة معامل الدفاع', phone: '0987214551' },
+    { name: 'العدوي (كراج الانطلاق)', address: 'كراج الانطلاق', phone: '0114462649' },
+    { name: 'جرمانا', address: 'شارع الفارس - جانب الفاميلي فود', phone: '0993307816' },
+    { name: 'قدسيا', address: 'نزلة الصفصاف - جانب مدرسة غسان حمود', phone: '0992881166' },
+    { name: 'أشرفية صحنايا', address: 'خلف البنك العربي', phone: '0965095515' },
+    { name: 'جديدة عرطوز', address: 'البلد - امتداد شارع البلدية', phone: '0993307787' },
+    { name: 'قطنا', address: 'شارع يوسف العظمة - مقابل المجمع التربوي', phone: '0937499444' },
+    { name: 'ضاحية حرستا', address: 'جزيرة D3 - جانب طعمة للاتصالات', phone: '0998769268' },
+    { name: 'القطيفة', address: 'شارع الثورة - خلف المالية', phone: '0992048571' },
+    { name: 'النبك', address: 'الحي الغربي - شارع المشفى', phone: '0996988832' },
+    { name: 'يبرود', address: 'حي الصالحية - شارع رامي مقابل المخفر', phone: '0944977799' },
+    { name: 'دير عطية', address: 'الحي الجنوبي - مول القلمون', phone: '0998817750' }
+  ],
+  'حلب': [
+    { name: 'الجميلة', address: 'ساحة سعد الله الجابري - مقابل البريد', phone: '0993300910 / 0212115500' },
+    { name: 'الفرقان', address: 'خلف جامع أهل بدر - شارع صيدلية العناية', phone: '0944676555' },
+    { name: 'المتحف', address: 'أول شارع بارون - أمام المتحف الوطني', phone: '0937081096' },
+    { name: 'الجابرية', address: 'أمام حديقة ميسلون - عند مشفى ميسلون', phone: '0993307784' },
+    { name: 'السليمانية', address: 'جانب كازية تنان - شارع حج حبيب', phone: '0954797786' },
+    { name: 'الراموسة', address: 'كراج الراموسة', phone: '0993300913' }
+  ],
+  'حمص وحماة': [
+    { name: 'حمص - الحمرا', address: '—', phone: '0312233389 / 0318899929' },
+    { name: 'حمص - الحضارة', address: 'مقابل بنك بيمو قرب الإطفائية، بناء موفق كوسا', phone: '0993300924' },
+    { name: 'حمص - الزهراء', address: 'شارع مكاتب السيارات، مقابل صيدلية البلسم', phone: '0998769273' },
+    { name: 'حمص - الحواش', address: 'الطريق العام مقابل مطعم إربيكا', phone: '0938777831' },
+    { name: 'حمص - شين', address: 'غربي دوار الكهرباء بـ 100 متر', phone: '0993307792' },
+    { name: 'حماة', address: 'كراج البولمان الجديد', phone: '0993300920 / 0332241907' },
+    { name: 'حماة - مصياف', address: '—', phone: '0337718777 / 0337198878' },
+    { name: 'حماة - السلمية', address: 'شارع حمص جانب مشفى فرج', phone: '0993307781' },
+    { name: 'حماة - سلحب', address: 'حي المشتل، كراج سلحب', phone: '0993307793' },
+    { name: 'حماة - السقيلبية', address: 'الأوتوستراد العام مقابل مديرية المنطقة', phone: '0937340095' },
+    { name: 'حماة - محردة', address: 'شارع صبرا، الأوتوستراد الفوقاني', phone: '0958331461' },
+    { name: 'حماة - كفربهم', address: 'الشارع الرئيسي شمال كنيسة السيدة', phone: '0944545465' }
+  ],
+  'الجنوبية والشرقية': [
+    { name: 'السويداء', address: 'شرق مبنى المحافظة، غرب دوار تشرين طريق مشفى العناية', phone: '0993307805 / 016213475' },
+    { name: 'درعا (حي القصور)', address: 'المحطة جنوب البانوراما', phone: '0965095528 / 015213222' },
+    { name: 'درعا (الصنمين)', address: 'الحي الجنوبي، الطريق الرئيسي', phone: '0965095534' },
+    { name: 'الحسكة', address: '—', phone: '052222050 / 052229435' },
+    { name: 'القامشلي', address: '—', phone: '052428055 / 052428088' }
+  ]
+};
+
+const QADMOUS_WA = {
+  'اللاذقية': '0991077055',
+  'طرطوس': '0932414873',
+  'دمشق وريفها': '0993300906 / 0993300937'
+};
+
+// ======================== بيانات احتياطية ========================
+const FALLBACK_PRODUCTS = [
+  { id: 'p1', name: 'غسول الوجه الرغوي', slug: 'foaming-face-cleanser', category: 'face', short_desc: 'تنظيف عميق ومظهر نقي لبشرة أكثر صحة ونعومة.', benefits: ['تنظيف عميق','مظهر نقي','ترطيب لطيف'], usage_instructions: 'بَلّي وجهك بالماء الفاتر، ضعي كمية مناسبة من الرغوة ودلكي البشرة بحركات دائرية لطيفة لمدة دقيقة، ثم اشطفي جيداً بالماء صباحاً ومساءً.', price: 600, step_number: 1, image_url: 'cleanser.jpg' },
+  { id: 'p2', name: 'سيروم الهيالورونيك أسيد', slug: 'hyaluronic-acid-serum', category: 'face', short_desc: 'ترطيب عميق ونضارة لافتة دون إغلاق المسام.', benefits: ['ترطيب عميق','نضارة لافتة','تغذية'], usage_instructions: 'ضعي 3 إلى 4 قطرات على بشرة نظيفة ورطبة قليلاً بعد الغسول، ووزّعيه بلطف مع التربيت الخفيف على الوجه والرقبة حتى يمتص بالكامل.', price: 550, step_number: 2, image_url: 'serum.jpg' },
+  { id: 'p3', name: 'زبدة الشيا والكافيار', slug: 'shea-caviar-butter', category: 'body', short_desc: 'تغذية وترميم للبشرة الجافة وندوب الحبوب.', benefits: ['تغذية','ترطيب عميق','نضارة'], usage_instructions: 'ضعي طبقة رقيقة على البشرة بعد امتصاص السيروم، ودلكيها بلطف حتى تتشربها البشرة؛ يُفضّل استخدامها مساءً أو على المناطق الجافة يومياً.', price: 500, step_number: 3, image_url: 'shea.jpg' },
+  { id: 'p4', name: 'مرطب الشفاه', slug: 'lip-balm', category: 'lips', short_desc: 'نعومة فورية وترطيب طويل الأمد للشفاه.', benefits: ['نضارة لافتة','ترطيب عميق','تغذية'], usage_instructions: 'ضعي طبقة لطيفة على الشفاه يومياً عند الحاجة، وخاصة قبل النوم للحصول على شفاه ناعمة ومرطبة طوال اليوم.', price: 350, step_number: 4, image_url: 'lipbalm.jpg' }
+];
+
 const FALLBACK_BUNDLES = [
   {
     id: 'b1', name: 'باقة العناية بالبشرة المتكاملة', slug: 'complete-skincare-bundle',
@@ -77,7 +184,7 @@ async function loadAppData() {
   APP.bundles = (bRes.data && bRes.data.length) ? bRes.data : FALLBACK_BUNDLES;
 }
 
-// ======================== الهيكل المشترك (Topbar + Sidebar + Notif + Cart + Footer) ========================
+// ======================== الهيكل المشترك ========================
 function injectSharedLayout(activePage) {
   const year = new Date().getFullYear();
   const navItems = [
@@ -210,7 +317,6 @@ function injectSharedLayout(activePage) {
     `;
   }
 
-  // ربط الأحداث
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   const openSb = () => { sidebar?.classList.add('open'); overlay?.classList.add('open'); };
@@ -316,16 +422,76 @@ function openCheckout() {
   if (APP.cart.length === 0) { showToast('السلة فارغة! أضيفي منتجاً أولاً'); return; }
   document.getElementById('cart-drawer')?.classList.remove('open');
   document.getElementById('drawer-overlay')?.classList.remove('open');
+
+  const govOptions = Object.keys(QADMOUS_BRANCHES)
+    .map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+
   document.getElementById('modal-root').innerHTML = `
     <div class="modal-backdrop" onclick="if(event.target.classList.contains('modal-backdrop')) closeCheckout()">
       <div class="modal-box">
         <h3>📝 إتمام الطلب</h3>
         <form onsubmit="submitOrder(event)">
-          <label>الاسم الكامل *<input id="c-name" required placeholder="مثال: سارة أحمد"></label>
-          <label>رقم الهاتف *<input id="c-phone" required type="tel" placeholder="09xxxxxxxx"></label>
-          <label>المدينة<input id="c-city" placeholder="دمشق / حلب / ..."></label>
-          <label>العنوان التفصيلي<textarea id="c-address" rows="2" placeholder="الحي، الشارع، أقرب علامة"></textarea></label>
-          <label>ملاحظات إضافية<input id="c-notes" placeholder="اختياري"></label>
+          <label>الاسم الكامل *
+            <input id="c-name" required placeholder="مثال: سارة أحمد">
+          </label>
+          <label>رقم الهاتف *
+            <input id="c-phone" required type="tel" placeholder="09xxxxxxxx">
+          </label>
+
+          <label>شركة الشحن *
+            <select id="shipping-company" required onchange="onShippingCompanyChange()">
+              <option value="">— اختاري شركة الشحن —</option>
+              <option value="مسارات">شركة مسارات</option>
+              <option value="القدموس">شركة القدموس</option>
+            </select>
+          </label>
+
+          <!-- حقول مسارات -->
+          <div id="masarat-fields" style="display:none;flex-direction:column;gap:11px;">
+            <label>المدينة / المحافظة
+              <input id="c-city" placeholder="دمشق / حلب / ...">
+            </label>
+            <label>العنوان التفصيلي
+              <textarea id="c-address" rows="2" placeholder="الحي، الشارع، أقرب علامة"></textarea>
+            </label>
+          </div>
+
+          <!-- حقول القدموس -->
+          <div id="qadmous-fields" style="display:none;flex-direction:column;gap:11px;">
+            <label>المحافظة *
+              <select id="qadmous-gov" onchange="onQadmousGovChange()">
+                <option value="">— اختاري المحافظة —</option>
+                ${govOptions}
+              </select>
+            </label>
+            <label>الفرع *
+              <select id="qadmous-branch" onchange="onQadmousBranchChange()">
+                <option value="">— اختاري الفرع —</option>
+              </select>
+            </label>
+            <div id="qadmous-branch-details"
+                 style="display:none;background:var(--green-soft);border:1px solid #cfe5d4;border-radius:12px;padding:12px;font-size:.86rem;line-height:1.8;"></div>
+          </div>
+
+          <div>
+            <div style="font-size:.88rem;font-weight:600;color:#3b4b3f;margin-bottom:6px;">طريقة الدفع *</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="flex-direction:row;align-items:center;gap:8px;font-weight:600;background:#f7fbf8;border:1px solid var(--border);border-radius:10px;padding:8px 10px;cursor:pointer;">
+                <input type="radio" name="payment" value="cash_on_delivery" checked> الدفع عند الاستلام
+              </label>
+              <label style="flex-direction:row;align-items:center;gap:8px;font-weight:600;background:#f7fbf8;border:1px solid var(--border);border-radius:10px;padding:8px 10px;cursor:pointer;">
+                <input type="radio" name="payment" value="sham_cash"> شام كاش
+              </label>
+              <label style="flex-direction:row;align-items:center;gap:8px;font-weight:600;background:#f2f2f2;border:1px solid #e0e0e0;border-radius:10px;padding:8px 10px;opacity:.6;cursor:not-allowed;">
+                <input type="radio" name="payment" value="liratak" disabled> ليرتك <small style="color:#888;font-weight:400;">(قريباً)</small>
+              </label>
+            </div>
+          </div>
+
+          <label>ملاحظات إضافية
+            <input id="c-notes" placeholder="اختياري">
+          </label>
+
           <div style="background:var(--green-soft);padding:10px 12px;border-radius:10px;font-weight:700;color:var(--green-dark);display:flex;justify-content:space-between;">
             <span>الإجمالي</span><span>${fmtPrice(cartTotal())}</span>
           </div>
@@ -338,17 +504,82 @@ function openCheckout() {
     </div>
   `;
 }
+
 function closeCheckout() { document.getElementById('modal-root').innerHTML = ''; }
+
+function onShippingCompanyChange() {
+  const val = document.getElementById('shipping-company')?.value;
+  const m = document.getElementById('masarat-fields');
+  const q = document.getElementById('qadmous-fields');
+  if (m) m.style.display = val === 'مسارات' ? 'flex' : 'none';
+  if (q) q.style.display = val === 'القدموس' ? 'flex' : 'none';
+}
+
+function onQadmousGovChange() {
+  const gov = document.getElementById('qadmous-gov')?.value;
+  const branchSel = document.getElementById('qadmous-branch');
+  const details = document.getElementById('qadmous-branch-details');
+  if (!branchSel) return;
+  if (details) details.style.display = 'none';
+  if (!gov) {
+    branchSel.innerHTML = '<option value="">— اختاري الفرع —</option>';
+    return;
+  }
+  const list = QADMOUS_BRANCHES[gov] || [];
+  branchSel.innerHTML = '<option value="">— اختاري الفرع —</option>' +
+    list.map(b => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('');
+}
+
+function onQadmousBranchChange() {
+  const gov = document.getElementById('qadmous-gov')?.value;
+  const name = document.getElementById('qadmous-branch')?.value;
+  const details = document.getElementById('qadmous-branch-details');
+  if (!details) return;
+  const list = QADMOUS_BRANCHES[gov] || [];
+  const br = list.find(b => b.name === name);
+  if (!br) { details.style.display = 'none'; return; }
+  const wa = QADMOUS_WA[gov];
+  details.style.display = 'block';
+  details.innerHTML = `
+    <strong style="color:var(--green-dark);">📍 ${esc(br.name)}</strong>
+    <div>العنوان: ${esc(br.address || '—')}</div>
+    <div>الهاتف: <span dir="ltr">${esc(br.phone || '—')}</span></div>
+    ${wa ? `<div style="font-size:.82rem;margin-top:4px;">واتساب/تليغرام الانطلاق في ${esc(gov)}: <span dir="ltr">${esc(wa)}</span></div>` : ''}
+    <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">يفضل التواصل مع الفرع قبل التوجه للتأكد من أوقات الدوام وتوفر خدمة الشحن.</div>
+  `;
+}
 
 async function submitOrder(e) {
   e.preventDefault();
-  const btn = document.getElementById('submit-order-btn');
-  btn.disabled = true; btn.textContent = 'جارٍ إرسال الطلب...';
+
   const name = document.getElementById('c-name').value.trim();
   const phone = document.getElementById('c-phone').value.trim();
-  const city = document.getElementById('c-city').value.trim();
-  const address = document.getElementById('c-address').value.trim();
   const notes = document.getElementById('c-notes').value.trim();
+  const company = document.getElementById('shipping-company').value;
+  const pay = document.querySelector('input[name="payment"]:checked')?.value || 'cash_on_delivery';
+
+  if (!company) { showToast('اختاري شركة الشحن أولاً'); return; }
+
+  let city = null, address = null;
+  let shippingGov = null, shippingBranch = null, shippingBranchDetails = null;
+
+  if (company === 'القدموس') {
+    shippingGov = document.getElementById('qadmous-gov').value;
+    shippingBranch = document.getElementById('qadmous-branch').value;
+    if (!shippingGov) { showToast('اختاري المحافظة'); return; }
+    if (!shippingBranch) { showToast('اختاري الفرع'); return; }
+    const list = QADMOUS_BRANCHES[shippingGov] || [];
+    const br = list.find(b => b.name === shippingBranch);
+    shippingBranchDetails = br ? `العنوان: ${br.address} | الهاتف: ${br.phone}` : '';
+    city = shippingGov;
+    address = br ? `فرع ${br.name} - ${br.address}` : '';
+  } else {
+    city = (document.getElementById('c-city')?.value || '').trim();
+    address = (document.getElementById('c-address')?.value || '').trim();
+  }
+
+  const btn = document.getElementById('submit-order-btn');
+  btn.disabled = true; btn.textContent = 'جارٍ إرسال الطلب...';
 
   let orderNumber = 'EL-' + Date.now().toString().slice(-6);
   let total = cartTotal();
@@ -357,21 +588,45 @@ async function submitOrder(e) {
     const items = APP.cart.map(it => it.type === 'bundle'
       ? { type: 'bundle', bundle_id: it.id, quantity: it.quantity }
       : { type: 'product', product_id: it.id, quantity: it.quantity });
+
     const { data, error } = await sb.rpc('create_order', {
-      p_customer_name: name, p_phone: phone, p_city: city || null,
-      p_address: address || null, p_notes: notes || null,
-      p_payment_method: 'cash_on_delivery', p_items: items
+      p_customer_name: name,
+      p_phone: phone,
+      p_city: city || null,
+      p_address: address || null,
+      p_notes: notes || null,
+      p_payment_method: pay,
+      p_items: items,
+      p_shipping_company: company,
+      p_shipping_governorate: shippingGov,
+      p_shipping_branch: shippingBranch,
+      p_shipping_branch_details: shippingBranchDetails
     });
-    if (!error && data) { orderNumber = data.order_number; total = data.total; }
+
+    if (error) {
+      console.error(error);
+      alert('حدث خطأ أثناء حفظ الطلب: ' + error.message);
+      btn.disabled = false; btn.textContent = 'تأكيد الطلب';
+      return;
+    }
+    if (data) { orderNumber = data.order_number; total = data.total; }
   }
 
-  let msg = `مرحباً ELORA Beauty 🌿\nطلب جديد رقم: ${orderNumber}\nالاسم: ${name}\nالهاتف: ${phone}\n`;
-  if (city) msg += `المدينة: ${city}\n`;
-  if (address) msg += `العنوان: ${address}\n`;
+  let msg = `مرحباً ELORA Beauty 🌿\nطلب جديد رقم: ${orderNumber}\n`;
+  msg += `الاسم: ${name}\nالهاتف: ${phone}\n`;
+  msg += `شركة الشحن: ${company}\n`;
+  if (company === 'القدموس') {
+    msg += `المحافظة: ${shippingGov}\nالفرع: ${shippingBranch}\nتفاصيل الفرع: ${shippingBranchDetails}\n`;
+  } else {
+    if (city) msg += `المدينة: ${city}\n`;
+    if (address) msg += `العنوان: ${address}\n`;
+  }
+  msg += `طريقة الدفع: ${PAYMENT_LABELS[pay] || pay}\n`;
   APP.cart.forEach(it => { msg += `- ${it.name} × ${it.quantity} = ${it.price * it.quantity} ل.س.ج\n`; });
   msg += `الإجمالي: ${total} ل.س.ج`;
 
   APP.cart = []; saveCart(); closeCheckout();
+
   document.getElementById('modal-root').innerHTML = `
     <div class="modal-backdrop">
       <div class="modal-box" style="text-align:center;">
@@ -380,7 +635,10 @@ async function submitOrder(e) {
         <p style="margin-bottom:8px;">رقم الطلب: <strong style="color:var(--green);">${esc(orderNumber)}</strong></p>
         <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px;">سنتواصل معك قريباً لتأكيد التوصيل.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}">💬 إرسال عبر واتساب</a>
+          <a class="btn btn-wa" target="_blank" rel="noopener"
+             href="https://wa.me/${CONFIG.WHATSAPP_PHONE}?text=${encodeURIComponent(msg)}">
+            💬 إرسال عبر واتساب
+          </a>
           <button class="btn btn-cancel" onclick="closeCheckout()">إغلاق</button>
         </div>
       </div>
