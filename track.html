@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELORA Beauty | تتبع الطلب</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="topbar-slot"></div>
+<div id="notif-slot"></div>
+<div id="sidebar-slot"></div>
+
+<section class="page-hero">
+  <h2>تتبع الطلب</h2>
+  <p>أدخلي رقم الطلب الذي ظهر لك بعد تأكيده.</p>
+</section>
+<section class="section" style="max-width:480px;">
+  <form id="track-form" style="display:flex;flex-direction:column;gap:10px;">
+    <input id="track-no" required placeholder="EL-XXXXXXXXXX" dir="ltr" autocomplete="off"
+           style="padding:12px;font-size:16px;border:1.5px solid var(--border);border-radius:10px;text-align:center;">
+    <button class="btn btn-green" id="track-btn">تحقق من الحالة</button>
+  </form>
+  <div id="track-result" style="margin-top:18px;"></div>
+</section>
+
+<div id="float-slot"></div>
+<div id="cart-slot"></div>
+<div id="footer-slot"></div>
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script src="app.js"></script>
+<script>
+injectSharedLayout('track');
+loadCart();
+const STATUS = { pending: '⏳ قيد الانتظار', confirmed: '✅ مؤكد', shipped: '🚚 تم الشحن', delivered: '🎉 تم التسليم', cancelled: '❌ ملغى' };
+document.getElementById('track-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const box = document.getElementById('track-result'), btn = document.getElementById('track-btn');
+  const no = document.getElementById('track-no').value.trim().toUpperCase();
+  const say = t => box.innerHTML = `<div class="offer-card">${t}</div>`;
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc('get_order_status', { p_order_number: no });
+    if (error) throw error;
+    if (!data) say('<p>لم نجد طلباً بهذا الرقم. تأكدي منه وحاولي مجدداً.</p>');
+    else say(`<h4>${STATUS[data.status] || esc(data.status)}</h4>
+      <p>تاريخ الطلب: ${new Date(data.created_at).toLocaleDateString('ar-SY')}</p>
+      <p>الشحن: ${esc(data.company || '—')}${data.branch ? ' - ' + esc(data.branch) : ''}</p>
+      <p>الإجمالي: ${fmtPrice(data.total)}</p>`);
+  } catch (err) {
+    console.error(err);
+    say('<p>تعذر التحقق حالياً، حاولي لاحقاً.</p>');
+  }
+  btn.disabled = false;
+});
+</script>
+</body>
+</html>
